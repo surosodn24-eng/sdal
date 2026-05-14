@@ -1,0 +1,2157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SD Alkhairaat 1 Palu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981', // Emerald
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                            gold: '#f59e0b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Poppins', sans-serif; }
+        .glass-nav { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); }
+        .hero-overlay { background: linear-gradient(to right, rgba(6, 78, 59, 0.8), rgba(6, 78, 59, 0.4)); }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #059669; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #047857; }
+
+        /* Toast Animation */
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .toast-enter { animation: slideInRight 0.3s ease-out forwards; }
+        
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top: 3px solid #fff;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Running Text Animation */
+        .marquee-container { overflow: hidden; white-space: nowrap; display: flex; align-items: center; width: 100%; }
+        .marquee-content { display: inline-block; animation: marquee 25s linear infinite; }
+        .marquee-content:hover { animation-play-state: paused; }
+        @keyframes marquee {
+            0% { transform: translateX(100vw); }
+            100% { transform: translateX(-100%); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased">
+
+    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2"></div>
+    
+    <!-- Global Loading Overlay -->
+    <div id="global-loading" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-[60] hidden items-center justify-center">
+        <div class="bg-white px-6 py-4 rounded-xl shadow-xl flex items-center gap-4">
+            <div class="spinner !border-brand-200 !border-top-brand-600 w-8 h-8"></div>
+            <span class="font-medium text-gray-700">Menyimpan data ke Cloud...</span>
+        </div>
+    </div>
+
+    <nav class="fixed w-full z-40 glass-nav shadow-sm transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <!-- Logo Nav -->
+                <div class="flex items-center gap-3">
+                    <div id="nav-logo-container" class="w-10 h-10 bg-brand-600 rounded-full flex items-center justify-center text-white font-bold text-xl shadow-lg overflow-hidden shrink-0">
+                        <i id="nav-logo-icon" class="fa-solid fa-graduation-cap"></i>
+                        <img id="nav-logo-img" src="" alt="Logo SD Alkhairaat 1" class="w-full h-full object-cover hidden bg-white">
+                    </div>
+                    <div>
+                        <h1 class="font-heading font-bold text-brand-900 leading-tight text-lg sm:text-xl">SD Alkhairaat 1</h1>
+                        <p class="text-xs text-brand-600 font-medium tracking-wide">Kota Palu</p>
+                    </div>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#" onclick="showView('public')" class="text-gray-600 hover:text-brand-600 font-medium transition-colors">Beranda</a>
+                    <a href="#tentang" class="text-gray-600 hover:text-brand-600 font-medium transition-colors">Profil</a>
+                    <a href="#guru" class="text-gray-600 hover:text-brand-600 font-medium transition-colors">Guru & Staf</a>
+                    <a href="#prestasi" class="text-gray-600 hover:text-brand-600 font-medium transition-colors">Prestasi</a>
+                    <a href="#ekskul" class="text-gray-600 hover:text-brand-600 font-medium transition-colors">Ekstrakurikuler</a>
+                    <a href="#berita" class="text-gray-600 hover:text-brand-600 font-medium transition-colors">Berita</a>
+                    <a href="#alumni" class="text-gray-600 hover:text-brand-600 font-medium transition-colors">Alumni</a>
+                    <a href="#ppdb" class="text-brand-600 font-bold hover:text-brand-700 transition-colors bg-brand-50 px-4 py-2 rounded-full border border-brand-100">Daftar PPDB</a>
+                    <button onclick="openLoginModal()" id="nav-login-btn" class="bg-brand-600 hover:bg-brand-700 text-white px-5 py-2 rounded-full font-medium transition-all shadow-md hover:shadow-lg flex items-center gap-2">
+                        <i class="fa-solid fa-user-shield"></i> Admin
+                    </button>
+                    <button onclick="showView('admin')" id="nav-admin-btn" class="hidden bg-brand-gold hover:bg-yellow-600 text-white px-5 py-2 rounded-full font-medium transition-all shadow-md flex items-center gap-2">
+                        <i class="fa-solid fa-gauge-high"></i> Dashboard
+                    </button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button onclick="toggleMobileMenu()" class="text-gray-600 hover:text-brand-600 focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 absolute w-full">
+            <div class="px-4 pt-2 pb-6 space-y-2 shadow-xl">
+                <a href="#" onclick="showView('public'); toggleMobileMenu()" class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-brand-600 hover:bg-brand-50 rounded-md">Beranda</a>
+                <a href="#tentang" onclick="toggleMobileMenu()" class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-brand-600 hover:bg-brand-50 rounded-md">Profil</a>
+                <a href="#guru" onclick="toggleMobileMenu()" class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-brand-600 hover:bg-brand-50 rounded-md">Guru & Staf</a>
+                <a href="#prestasi" onclick="toggleMobileMenu()" class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-brand-600 hover:bg-brand-50 rounded-md">Prestasi</a>
+                <a href="#ekskul" onclick="toggleMobileMenu()" class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-brand-600 hover:bg-brand-50 rounded-md">Ekstrakurikuler</a>
+                <a href="#berita" onclick="toggleMobileMenu()" class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-brand-600 hover:bg-brand-50 rounded-md">Berita</a>
+                <a href="#alumni" onclick="toggleMobileMenu()" class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-brand-600 hover:bg-brand-50 rounded-md">Alumni</a>
+                <a href="#ppdb" onclick="toggleMobileMenu()" class="block px-3 py-2 text-base font-bold text-brand-600 hover:bg-brand-50 rounded-md bg-brand-50 border border-brand-100">Daftar PPDB Baru</a>
+                <button onclick="openLoginModal(); toggleMobileMenu()" id="mobile-login-btn" class="w-full text-left px-3 py-2 text-base font-medium text-brand-600 hover:bg-brand-50 rounded-md flex items-center gap-2">
+                    <i class="fa-solid fa-user-shield"></i> Login Admin
+                </button>
+                <button onclick="showView('admin'); toggleMobileMenu()" id="mobile-admin-btn" class="hidden w-full text-left px-3 py-2 text-base font-medium text-brand-gold hover:bg-brand-50 rounded-md flex items-center gap-2">
+                    <i class="fa-solid fa-gauge-high"></i> Dashboard Admin
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main id="public-view" class="block pt-20">
+        
+        <!-- Running Text / Teks Berjalan -->
+        <div class="bg-brand-600 text-white flex items-center shadow-md relative z-30 h-10 border-b border-brand-700">
+            <div class="px-4 sm:px-6 font-bold bg-brand-800 h-full flex items-center absolute left-0 z-10 shadow-[5px_0_10px_rgba(0,0,0,0.15)] whitespace-nowrap text-xs sm:text-sm">
+                <i class="fa-solid fa-bullhorn mr-2 text-brand-gold"></i> <span class="hidden sm:inline">PENGUMUMAN</span><span class="sm:hidden">INFO</span>
+            </div>
+            <div class="marquee-container pl-28 sm:pl-48">
+                <span id="public-running-text" class="marquee-content font-medium text-sm tracking-wide">Memuat informasi...</span>
+            </div>
+        </div>
+
+        <!-- Hero Section -->
+        <section class="relative h-[600px] md:h-[700px] w-full flex items-center overflow-hidden">
+            <img id="hero-bg-image" src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80" alt="School Background" class="absolute inset-0 w-full h-full object-cover object-center z-0 transition-all duration-700">
+            <div class="absolute inset-0 hero-overlay z-10"></div>
+            
+            <div class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+                <div class="max-w-2xl text-white">
+                    <span id="public-hero-badge" class="inline-block py-1 px-3 rounded-full bg-brand-gold/90 text-sm font-semibold mb-4 text-white shadow-sm backdrop-blur-sm">Unggul & Berakhlak Mulia</span>
+                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold font-heading mb-6 leading-tight">
+                        <span id="public-hero-title1">Selamat Datang di</span> <br> 
+                        <span id="public-hero-highlight" class="text-brand-gold">SD Alkhairaat 1</span> 
+                        <span id="public-hero-title2">Palu</span>
+                    </h1>
+                    <p id="public-hero-desc" class="text-lg md:text-xl mb-8 text-gray-100 opacity-90 leading-relaxed">
+                        Membangun generasi cerdas, kreatif, dan berlandaskan nilai-nilai Islami untuk masa depan yang lebih baik.
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <a href="#berita" class="bg-brand-500 hover:bg-brand-600 text-white px-8 py-3 rounded-full font-semibold transition-all shadow-lg hover:shadow-xl hover:-translate-y-1">
+                            Informasi Terbaru
+                        </a>
+                        <a href="#tentang" class="bg-white/20 hover:bg-white/30 backdrop-blur-md text-white px-8 py-3 rounded-full font-semibold transition-all border border-white/30">
+                            Profil Sekolah
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="py-12 bg-white shadow-sm relative z-20 -mt-8 mx-4 sm:mx-8 md:mx-auto max-w-6xl rounded-2xl">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center divide-x divide-gray-100">
+                <div class="px-4">
+                    <div id="public-stat-akreditasi" class="text-3xl font-bold text-brand-600 mb-1">A</div>
+                    <div class="text-sm text-gray-500 font-medium">Akreditasi</div>
+                </div>
+                <div class="px-4">
+                    <div id="public-stat-siswa" class="text-3xl font-bold text-brand-600 mb-1">450+</div>
+                    <div class="text-sm text-gray-500 font-medium">Siswa Aktif</div>
+                </div>
+                <div class="px-4">
+                    <div id="public-stat-guru" class="text-3xl font-bold text-brand-600 mb-1">35</div>
+                    <div class="text-sm text-gray-500 font-medium">Guru Profesional</div>
+                </div>
+                <div class="px-4">
+                    <div id="public-stat-ekskul" class="text-3xl font-bold text-brand-600 mb-1">20+</div>
+                    <div class="text-sm text-gray-500 font-medium">Ekstrakurikuler</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Profile Section -->
+        <section id="tentang" class="py-20 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold font-heading text-brand-900 mb-4">Profil Sekolah</h2>
+                    <div class="w-24 h-1 bg-brand-500 mx-auto rounded-full mb-6"></div>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+                    <div class="bg-brand-50 p-8 rounded-3xl border border-brand-100 shadow-sm relative">
+                        <div class="w-12 h-12 bg-brand-600 text-white rounded-full flex items-center justify-center text-xl shadow-lg absolute -top-6 -left-2 md:-left-6">
+                            <i class="fa-solid fa-school"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold font-heading text-brand-800 mb-4 mt-2">Tentang Kami</h3>
+                        <div id="public-profile-desc" class="text-gray-700 leading-relaxed whitespace-pre-line text-lg">Memuat data...</div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="bg-white p-8 rounded-3xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] border border-gray-100 relative overflow-hidden group hover:shadow-lg transition-shadow">
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-brand-50 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+                            <h3 class="text-xl font-bold font-heading text-brand-800 mb-3 relative z-10 flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center"><i class="fa-solid fa-eye"></i></span>
+                                Visi
+                            </h3>
+                            <p id="public-profile-vision" class="text-gray-700 leading-relaxed relative z-10">Memuat data...</p>
+                        </div>
+                        
+                        <div class="bg-white p-8 rounded-3xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] border border-gray-100 relative overflow-hidden group hover:shadow-lg transition-shadow">
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-yellow-50 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+                            <h3 class="text-xl font-bold font-heading text-brand-800 mb-3 relative z-10 flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-lg bg-yellow-100 text-brand-gold flex items-center justify-center"><i class="fa-solid fa-bullseye"></i></span>
+                                Misi
+                            </h3>
+                            <div id="public-profile-mission" class="text-gray-700 leading-relaxed whitespace-pre-line relative z-10 pl-2 border-l-2 border-brand-100">Memuat data...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Guru & Staf Section (Format 3x4) -->
+        <section id="guru" class="py-20 bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold font-heading text-brand-900 mb-4">Guru & Staf</h2>
+                    <div class="w-24 h-1 bg-brand-500 mx-auto rounded-full mb-6"></div>
+                    <p class="text-gray-600 max-w-2xl mx-auto">Mengenal lebih dekat tenaga pendidik dan kependidikan yang berdedikasi di SD Alkhairaat 1 Palu.</p>
+                </div>
+                <div id="public-staff-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+                    <!-- Staff items -->
+                    <div class="col-span-full text-center text-gray-500 py-8"><i class="fa-solid fa-spinner fa-spin text-2xl mb-2 block"></i> Memuat data...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Prestasi Section -->
+        <section id="prestasi" class="py-20 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold font-heading text-brand-900 mb-4">Prestasi Sekolah</h2>
+                    <div class="w-24 h-1 bg-brand-gold mx-auto rounded-full mb-6"></div>
+                    <p class="text-gray-600 max-w-2xl mx-auto">Berbagai pencapaian membanggakan yang diraih oleh siswa-siswi maupun sekolah.</p>
+                </div>
+                <div id="public-prestasi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Prestasi items -->
+                    <div class="col-span-full text-center text-gray-500 py-8"><i class="fa-solid fa-spinner fa-spin text-2xl mb-2 block"></i> Memuat data...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ekstrakurikuler Section -->
+        <section id="ekskul" class="py-20 bg-gray-50 border-t border-gray-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold font-heading text-brand-900 mb-4">Kegiatan Ekstrakurikuler</h2>
+                    <div class="w-24 h-1 bg-brand-500 mx-auto rounded-full mb-6"></div>
+                    <p class="text-gray-600 max-w-2xl mx-auto">Wadah bagi siswa untuk mengembangkan minat, bakat, dan kreativitas di luar jam pelajaran sekolah.</p>
+                </div>
+                <div id="public-ekskul-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Ekskul items -->
+                    <div class="col-span-full text-center text-gray-500 py-8"><i class="fa-solid fa-spinner fa-spin text-2xl mb-2 block"></i> Memuat data...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- News Section -->
+        <section id="berita" class="py-20 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold font-heading text-brand-900 mb-4">Berita & Informasi</h2>
+                    <div class="w-24 h-1 bg-brand-500 mx-auto rounded-full mb-6"></div>
+                    <p class="text-gray-600 max-w-2xl mx-auto">Ikuti perkembangan terbaru, kegiatan siswa, dan pengumuman penting dari SD Alkhairaat 1 Palu.</p>
+                </div>
+                <div id="public-news-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- News items -->
+                    <div class="col-span-full text-center text-gray-500 py-8"><i class="fa-solid fa-spinner fa-spin text-2xl mb-2 block"></i> Memuat data...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Alumni Section -->
+        <section id="alumni" class="py-20 bg-white border-t border-gray-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl md:text-4xl font-bold font-heading text-brand-900 mb-4">Daftar Alumni</h2>
+                    <div class="w-24 h-1 bg-brand-500 mx-auto rounded-full mb-6"></div>
+                    <p class="text-gray-600 max-w-2xl mx-auto">Generasi penerus bangsa kebanggaan SD Alkhairaat 1 Palu.</p>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4 bg-brand-50 p-4 rounded-xl border border-brand-100">
+                    <div class="text-brand-800 font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-graduation-cap"></i> Filter Tahun Lulus:
+                    </div>
+                    <select id="public-alumni-filter" onchange="renderPublicAlumni()" class="w-full sm:w-auto px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none font-medium text-gray-700">
+                        <option value="all">Semua Tahun</option>
+                    </select>
+                </div>
+
+                <div id="public-alumni-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+                    <!-- Alumni items -->
+                    <div class="col-span-full text-center text-gray-500 py-8"><i class="fa-solid fa-spinner fa-spin text-2xl mb-2 block"></i> Memuat data...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PPDB / Pendaftaran Section -->
+        <section id="ppdb" class="py-20 bg-brand-50 border-t border-brand-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <span class="inline-block py-1 px-3 rounded-full bg-brand-100 text-brand-600 text-sm font-bold mb-3 border border-brand-200">Telah Dibuka!</span>
+                    <h2 id="public-ppdb-title" class="text-3xl md:text-4xl font-bold font-heading text-brand-900 mb-4">Penerimaan Peserta Didik Baru</h2>
+                    <div class="w-24 h-1 bg-brand-500 mx-auto rounded-full mb-6"></div>
+                    <p id="public-ppdb-desc" class="text-gray-600 max-w-2xl mx-auto text-lg">Silakan isi formulir pendaftaran di bawah ini secara online tanpa perlu datang langsung ke sekolah.</p>
+                </div>
+                
+                <!-- Kotak Informasi Syarat Upload Berkas -->
+                <div class="bg-blue-50 border border-blue-100 rounded-2xl p-6 mb-8 text-left max-w-3xl mx-auto shadow-sm">
+                    <h4 class="text-blue-800 font-bold mb-3 flex items-center gap-2 text-lg"><i class="fa-solid fa-file-circle-check"></i> Persyaratan Berkas Digital (Wajib Diunggah):</h4>
+                    <ul class="list-disc list-inside text-blue-700 space-y-2 font-medium">
+                        <li>Scan / Foto Kartu Keluarga (KK)</li>
+                        <li>Scan / Foto Akta Kelahiran</li>
+                        <li>Scan / Foto Ijazah TK (Jika sudah ada)</li>
+                    </ul>
+                    <p class="text-sm mt-4 text-blue-600 italic"><i class="fa-solid fa-circle-info mr-1"></i> Harap siapkan file di atas. Kolom untuk mengunggah berkas telah disediakan di dalam formulir di bawah ini.</p>
+                </div>
+
+                <div class="bg-white p-2 sm:p-4 rounded-3xl shadow-xl border border-gray-100 mx-auto max-w-5xl">
+                    <div class="relative w-full overflow-hidden rounded-2xl bg-gray-50">
+                        <!-- Iframe Google Form -->
+                        <iframe id="public-ppdb-iframe" src="" width="100%" height="800" frameborder="0" marginheight="0" marginwidth="0" class="w-full">Memuat Formulir...</iframe>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Footer -->
+        <footer class="bg-brand-900 text-white pt-16 pb-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+                    <div>
+                        <div class="flex items-center gap-3 mb-6">
+                            <div id="footer-logo-container" class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-brand-600 font-bold text-2xl overflow-hidden shrink-0">
+                                <i id="footer-logo-icon" class="fa-solid fa-graduation-cap"></i>
+                                <img id="footer-logo-img" src="" alt="Logo SD Alkhairaat 1" class="w-full h-full object-cover hidden bg-white">
+                            </div>
+                            <h3 class="text-2xl font-bold font-heading">SD Alkhairaat 1</h3>
+                        </div>
+                        <p class="text-brand-100 opacity-80 leading-relaxed mb-6">
+                            Lembaga pendidikan dasar berlandaskan ajaran Islam, mencetak generasi unggul yang cerdas secara intelektual dan spiritual.
+                        </p>
+                    </div>
+                    <div>
+                        <h4 class="text-xl font-semibold mb-6 font-heading">Kontak Kami</h4>
+                        <ul class="space-y-4 text-brand-100 opacity-90">
+                            <li class="flex items-start gap-3">
+                                <i class="fa-solid fa-location-dot mt-1 text-brand-gold"></i>
+                                <span>Jl. Sis Aljufri, Siranindi, Kec. Palu Bar., Kota Palu, Sulawesi Tengah</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i class="fa-solid fa-phone text-brand-gold"></i>
+                                <span>(0451) 1234567</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i class="fa-solid fa-envelope text-brand-gold"></i>
+                                <span>info@sdalkhairaat1palu.sch.id</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-xl font-semibold mb-6 font-heading">Link Cepat</h4>
+                        <ul class="space-y-2 text-brand-100 opacity-90">
+                            <li><a href="#" onclick="showView('public')" class="hover:text-brand-gold transition-colors flex items-center gap-2"><i class="fa-solid fa-angle-right text-xs"></i> Beranda</a></li>
+                            <li><a href="#tentang" class="hover:text-brand-gold transition-colors flex items-center gap-2"><i class="fa-solid fa-angle-right text-xs"></i> Profil</a></li>
+                            <li><a href="#guru" class="hover:text-brand-gold transition-colors flex items-center gap-2"><i class="fa-solid fa-angle-right text-xs"></i> Guru & Staf</a></li>
+                            <li><a href="#prestasi" class="hover:text-brand-gold transition-colors flex items-center gap-2"><i class="fa-solid fa-angle-right text-xs"></i> Prestasi</a></li>
+                            <li><a href="#alumni" class="hover:text-brand-gold transition-colors flex items-center gap-2"><i class="fa-solid fa-angle-right text-xs"></i> Alumni</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-xl font-semibold mb-6 font-heading">Media Sosial</h4>
+                        <div class="flex gap-4">
+                            <a href="#" id="soc-fb-link" target="_blank" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-brand-gold hover:text-brand-900 transition-colors text-xl"><i class="fa-brands fa-facebook"></i></a>
+                            <a href="#" id="soc-ig-link" target="_blank" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-brand-gold hover:text-brand-900 transition-colors text-xl"><i class="fa-brands fa-instagram"></i></a>
+                            <a href="#" id="soc-tt-link" target="_blank" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-brand-gold hover:text-brand-900 transition-colors text-xl"><i class="fa-brands fa-tiktok"></i></a>
+                            <a href="#" id="soc-yt-link" target="_blank" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-brand-gold hover:text-brand-900 transition-colors text-xl"><i class="fa-brands fa-youtube"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="border-t border-brand-800 pt-8 text-center text-brand-200 text-sm">
+                    <p>&copy; <span id="currentYear"></span> SD Alkhairaat 1 Palu. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <main id="admin-view" class="hidden pt-24 pb-20 bg-gray-50 min-h-screen">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-8 flex items-center justify-between bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <div>
+                    <h2 class="text-2xl font-bold font-heading text-gray-800">Dashboard Admin</h2>
+                    <p class="text-gray-500 text-sm mt-1">Kelola konten website SD Alkhairaat 1 Palu.</p>
+                </div>
+                <button onclick="logout()" class="text-red-500 hover:bg-red-50 px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar
+                </button>
+            </div>
+
+            <!-- Visual Settings (Background & Logo) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2"><i class="fa-solid fa-image text-brand-500 mr-2"></i> Gambar Background Depan</h3>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Upload Gambar (Otomatis Kompresi)</label>
+                        <input type="file" id="bg-upload-input" accept="image/png, image/jpeg, image/webp" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 border border-gray-200 rounded-lg cursor-pointer mb-2">
+                    </div>
+                    <button onclick="updateBackground()" class="w-full bg-brand-600 hover:bg-brand-700 text-white px-6 py-2.5 rounded-lg font-medium transition-all shadow flex justify-center items-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke Cloud
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2"><i class="fa-solid fa-icons text-brand-500 mr-2"></i> Pengaturan Logo Sekolah</h3>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Upload Logo Baru (Otomatis Kompresi)</label>
+                        <input type="file" id="logo-upload-input" accept="image/png, image/jpeg, image/webp" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 border border-gray-200 rounded-lg cursor-pointer mb-2">
+                    </div>
+                    <button onclick="updateLogo()" class="w-full bg-brand-600 hover:bg-brand-700 text-white px-6 py-2.5 rounded-lg font-medium transition-all shadow flex justify-center items-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke Cloud
+                    </button>
+                </div>
+            </div>
+
+            <!-- Edit Hero Text -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+                <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2"><i class="fa-solid fa-font text-brand-500 mr-2"></i> Kelola Teks Beranda Utama</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Teks Lencana (Badge atas)</label>
+                        <input type="text" id="admin-hero-badge" class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Teks Judul Baris 1</label>
+                        <input type="text" id="admin-hero-title1" class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Teks Sorotan (Warna Kuning)</label>
+                        <input type="text" id="admin-hero-highlight" class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Teks Judul Lanjutan (Setelah Kuning)</label>
+                        <input type="text" id="admin-hero-title2" class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all">
+                    </div>
+                </div>
+                <div class="mb-5">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi Beranda (Sub-judul)</label>
+                    <textarea id="admin-hero-desc" rows="3" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all"></textarea>
+                </div>
+                
+                <div class="mb-5 border-t border-gray-100 pt-5">
+                    <label class="block text-sm font-medium text-gray-700 mb-1"><i class="fa-solid fa-bullhorn text-brand-500 mr-2"></i> Teks Berjalan (Pengumuman)</label>
+                    <input type="text" id="admin-running-text" placeholder="Masukkan teks pengumuman yang akan berjalan dari kanan ke kiri..." class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all">
+                </div>
+
+                <div class="flex justify-end">
+                    <button onclick="saveHeroText()" class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-2.5 rounded-lg font-medium transition-all shadow flex items-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Simpan Teks ke Cloud
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Management -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+                <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2"><i class="fa-solid fa-chart-simple text-brand-500 mr-2"></i> Kelola Statistik Sekolah</h3>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-5 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nilai Akreditasi</label>
+                        <input type="text" id="admin-stat-akreditasi" class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Siswa Aktif</label>
+                        <input type="text" id="admin-stat-siswa" class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Guru Profesional</label>
+                        <input type="text" id="admin-stat-guru" class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Ekstrakurikuler</label>
+                        <input type="text" id="admin-stat-ekskul" class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-all">
+                    </div>
+                </div>
+                <div class="flex justify-end pt-2">
+                    <button onclick="saveStats()" class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-2.5 rounded-lg font-medium transition-all shadow flex items-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Simpan Statistik
+                    </button>
+                </div>
+            </div>
+
+            <!-- Profile Management -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+                <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2"><i class="fa-solid fa-school text-brand-500 mr-2"></i> Kelola Profil, Visi & Misi</h3>
+                <div class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi Singkat / Tentang Kami</label>
+                        <textarea id="admin-profile-desc" rows="4" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Visi Sekolah</label>
+                        <textarea id="admin-profile-vision" rows="2" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Misi Sekolah</label>
+                        <textarea id="admin-profile-mission" rows="5" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all" placeholder="Gunakan nomor atau enter untuk poin baru"></textarea>
+                    </div>
+                    <div class="flex justify-end pt-2">
+                        <button onclick="saveProfile()" class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-2.5 rounded-lg font-medium transition-all shadow flex items-center gap-2">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Simpan Profil ke Cloud
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PPDB Management -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+                <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2"><i class="fa-solid fa-clipboard-user text-brand-500 mr-2"></i> Kelola Form Penerimaan Murid Baru (PPDB)</h3>
+                
+                <div class="mb-6 p-4 bg-blue-50 border border-blue-100 rounded-xl">
+                    <h4 class="font-bold text-blue-800 text-sm mb-2"><i class="fa-solid fa-circle-info mr-1"></i> Cara Menambahkan Google Form & Tombol Upload Berkas:</h4>
+                    <ol class="list-decimal ml-4 text-xs text-blue-700 space-y-1">
+                        <li>Buka Google Form Anda. Tambahkan pertanyaan baru, lalu ubah jenis pertanyaannya menjadi <strong>"Upload File"</strong> untuk meminta KK, Akta, dan Ijazah TK.</li>
+                        <li>Klik tombol <strong>"Kirim"</strong> di pojok kanan atas.</li>
+                        <li>Pilih ikon tab berlambang <strong>&lt; &gt;</strong> (Sematkan HTML/Embed).</li>
+                        <li>Salin <strong>HANYA LINK</strong> yang ada di dalam tanda kutip <code>src="..."</code> (contoh: <em>https://docs.google.com/forms/d/e/.../viewform?embedded=true</em>).</li>
+                        <li>Tempel (Paste) link tersebut ke kotak "URL Google Form Embed" di bawah.</li>
+                    </ol>
+                </div>
+
+                <div class="space-y-5">
+                    <div class="flex items-center gap-3 bg-gray-50 p-3 rounded-lg border border-gray-200">
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="admin-ppdb-active" class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+                            <span class="ml-3 text-sm font-bold text-gray-700">Tampilkan Menu & Formulir PPDB di Halaman Depan</span>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Judul Formulir</label>
+                            <input type="text" id="admin-ppdb-title" class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">URL Google Form Embed (Link src)</label>
+                            <input type="text" id="admin-ppdb-url" placeholder="https://docs.google.com/forms/d/e/.../viewform?embedded=true" class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi/Instruksi</label>
+                        <textarea id="admin-ppdb-desc" rows="2" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all"></textarea>
+                    </div>
+                    
+                    <div class="flex justify-end pt-2">
+                        <button onclick="savePPDB()" class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-2.5 rounded-lg font-medium transition-all shadow flex items-center gap-2">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Simpan Pengaturan PPDB
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Social Media Management -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+                <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2"><i class="fa-solid fa-share-nodes text-brand-500 mr-2"></i> Kelola Tautan Media Sosial</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1"><i class="fa-brands fa-facebook text-blue-600 mr-1"></i> Link Facebook</label>
+                        <input type="text" id="admin-soc-fb" placeholder="https://facebook.com/..." class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1"><i class="fa-brands fa-instagram text-pink-600 mr-1"></i> Link Instagram</label>
+                        <input type="text" id="admin-soc-ig" placeholder="https://instagram.com/..." class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1"><i class="fa-brands fa-tiktok text-black mr-1"></i> Link TikTok</label>
+                        <input type="text" id="admin-soc-tt" placeholder="https://tiktok.com/@..." class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1"><i class="fa-brands fa-youtube text-red-600 mr-1"></i> Link YouTube</label>
+                        <input type="text" id="admin-soc-yt" placeholder="https://youtube.com/..." class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-all">
+                    </div>
+                </div>
+                <div class="flex justify-end pt-2">
+                    <button onclick="saveSocial()" class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-2.5 rounded-lg font-medium transition-all shadow flex items-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Simpan Media Sosial
+                    </button>
+                </div>
+            </div>
+
+            <!-- Staff Management -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-8">
+                <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                    <h3 class="text-lg font-bold text-gray-800"><i class="fa-solid fa-users text-brand-500 mr-2"></i> Kelola Guru & Staf</h3>
+                    <button onclick="openAddStaffModal()" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg font-medium transition-all shadow flex items-center gap-2 text-sm">
+                        <i class="fa-solid fa-plus"></i> Tambah Data
+                    </button>
+                </div>
+                <div class="p-6">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="text-gray-500 text-sm border-b-2 border-gray-100">
+                                    <th class="pb-3 px-4 font-semibold w-16">No</th>
+                                    <th class="pb-3 px-4 font-semibold w-24">Foto</th>
+                                    <th class="pb-3 px-4 font-semibold">Nama Lengkap</th>
+                                    <th class="pb-3 px-4 font-semibold">Jabatan</th>
+                                    <th class="pb-3 px-4 font-semibold w-24 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-staff-table" class="text-gray-700 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prestasi Management -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-8">
+                <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                    <h3 class="text-lg font-bold text-gray-800"><i class="fa-solid fa-trophy text-brand-gold mr-2"></i> Kelola Prestasi Sekolah</h3>
+                    <button onclick="openAddPrestasiModal()" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg font-medium transition-all shadow flex items-center gap-2 text-sm">
+                        <i class="fa-solid fa-plus"></i> Tambah Prestasi
+                    </button>
+                </div>
+                <div class="p-6">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="text-gray-500 text-sm border-b-2 border-gray-100">
+                                    <th class="pb-3 px-4 font-semibold w-16">No</th>
+                                    <th class="pb-3 px-4 font-semibold w-32">Media</th>
+                                    <th class="pb-3 px-4 font-semibold">Nama Penghargaan</th>
+                                    <th class="pb-3 px-4 font-semibold w-32">Tahun</th>
+                                    <th class="pb-3 px-4 font-semibold w-24 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-prestasi-table" class="text-gray-700 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ekstrakurikuler Management -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-8">
+                <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                    <h3 class="text-lg font-bold text-gray-800"><i class="fa-solid fa-basketball text-brand-500 mr-2"></i> Kelola Ekstrakurikuler</h3>
+                    <button onclick="openAddEkskulModal()" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg font-medium transition-all shadow flex items-center gap-2 text-sm">
+                        <i class="fa-solid fa-plus"></i> Tambah Kegiatan
+                    </button>
+                </div>
+                <div class="p-6">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="text-gray-500 text-sm border-b-2 border-gray-100">
+                                    <th class="pb-3 px-4 font-semibold w-16">No</th>
+                                    <th class="pb-3 px-4 font-semibold w-32">Media</th>
+                                    <th class="pb-3 px-4 font-semibold">Nama Kegiatan</th>
+                                    <th class="pb-3 px-4 font-semibold w-24 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-ekskul-table" class="text-gray-700 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- News Management -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                    <h3 class="text-lg font-bold text-gray-800"><i class="fa-solid fa-newspaper text-brand-500 mr-2"></i> Kelola Berita</h3>
+                    <button onclick="openAddNewsModal()" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg font-medium transition-all shadow flex items-center gap-2 text-sm">
+                        <i class="fa-solid fa-plus"></i> Tambah Berita
+                    </button>
+                </div>
+                <div class="p-6">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="text-gray-500 text-sm border-b-2 border-gray-100">
+                                    <th class="pb-3 px-4 font-semibold w-16">No</th>
+                                    <th class="pb-3 px-4 font-semibold w-24">Media</th>
+                                    <th class="pb-3 px-4 font-semibold">Judul Berita</th>
+                                    <th class="pb-3 px-4 font-semibold w-32">Tanggal</th>
+                                    <th class="pb-3 px-4 font-semibold w-24 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-news-table" class="text-gray-700 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alumni Management -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-8 mt-8">
+                <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                    <h3 class="text-lg font-bold text-gray-800"><i class="fa-solid fa-user-graduate text-brand-500 mr-2"></i> Kelola Alumni</h3>
+                    <button onclick="openAddAlumniModal()" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg font-medium transition-all shadow flex items-center gap-2 text-sm">
+                        <i class="fa-solid fa-plus"></i> Tambah Alumni
+                    </button>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-4 bg-blue-50 p-3 rounded-lg border border-blue-100 text-sm text-blue-800">
+                        <span><i class="fa-solid fa-circle-info mr-1"></i> Maksimal <strong>200 alumni</strong> per tahun kelulusan. Ukuran rasio foto <strong>3x4</strong>.</span>
+                    </div>
+                    <div class="flex justify-end mb-4">
+                        <select id="admin-alumni-filter" onchange="renderAdminAlumni()" class="px-4 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="all">Semua Tahun</option>
+                        </select>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="text-gray-500 text-sm border-b-2 border-gray-100">
+                                    <th class="pb-3 px-4 font-semibold w-16">No</th>
+                                    <th class="pb-3 px-4 font-semibold w-24">Foto</th>
+                                    <th class="pb-3 px-4 font-semibold">Nama Lengkap</th>
+                                    <th class="pb-3 px-4 font-semibold w-32">Tahun Lulus</th>
+                                    <th class="pb-3 px-4 font-semibold w-24 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-alumni-table" class="text-gray-700 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals Overlay -->
+    <div id="modal-overlay" class="hidden fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-50 transition-opacity" onclick="closeModals()"></div>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform scale-95 opacity-0 transition-all duration-300 pointer-events-auto" id="login-modal-content">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-gray-800 font-heading">Login Admin</h3>
+                    <button onclick="closeModals()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+                </div>
+                <div class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Password Admin</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            <input type="password" id="login-pin" class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:border-brand-500" placeholder="••••••••">
+                        </div>
+                    </div>
+                    <button onclick="handleLogin()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-3 rounded-xl shadow-md">Masuk Dashboard</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add News Modal -->
+    <div id="add-news-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden transform scale-95 opacity-0 transition-all duration-300 pointer-events-auto" id="add-news-modal-content">
+            <div class="px-6 py-4 border-b flex justify-between items-center bg-gray-50">
+                <h3 class="text-xl font-bold text-gray-800 font-heading"><i class="fa-solid fa-newspaper text-brand-500 mr-2"></i> Tambah Berita</h3>
+                <button onclick="closeModals()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-1 space-y-5">
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Judul Berita *</label><input type="text" id="news-title" class="w-full px-4 py-2 bg-gray-50 border rounded-lg outline-none focus:ring-2 focus:border-brand-500"></div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Isi Berita *</label><textarea id="news-content" rows="4" class="w-full px-4 py-2 bg-gray-50 border rounded-lg outline-none focus:ring-2 focus:border-brand-500"></textarea></div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Upload Media (Gambar JPG/PNG / Video Maks 5MB) *</label>
+                    <input id="news-media" type="file" accept="image/png, image/jpeg, image/jpg, video/mp4, video/webm" onchange="previewMedia(this)" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-gray-100 border border-gray-200 rounded-lg cursor-pointer mb-3">
+                    <div class="flex items-center gap-2 mb-3"><div class="h-px bg-gray-200 flex-1"></div><span class="text-xs text-gray-400 font-medium">ATAU</span><div class="h-px bg-gray-200 flex-1"></div></div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Gunakan Tautan Video (YouTube / Google Drive)</label>
+                    <input type="text" id="news-media-url" placeholder="https://youtu.be/..." onchange="previewMediaUrl()" class="w-full px-4 py-2 bg-gray-50 border rounded-lg outline-none focus:ring-2 focus:border-brand-500 mb-2">
+                    <div id="media-preview-container" class="hidden rounded-lg bg-gray-50 mx-auto overflow-hidden border w-full h-48 flex items-center justify-center"></div>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t bg-gray-50 flex justify-end gap-3">
+                <button onclick="closeModals()" class="px-5 py-2 text-gray-600 bg-white border rounded-lg hover:bg-gray-50">Batal</button>
+                <button onclick="saveNews()" class="px-5 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 shadow flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke Cloud</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Staff Modal -->
+    <div id="add-staff-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden transform scale-95 opacity-0 transition-all duration-300 pointer-events-auto" id="add-staff-modal-content">
+            <div class="px-6 py-4 border-b flex justify-between items-center bg-gray-50">
+                <h3 class="text-xl font-bold text-gray-800 font-heading"><i class="fa-solid fa-users text-brand-500 mr-2"></i> Tambah Staf</h3>
+                <button onclick="closeModals()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-1 space-y-5">
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap *</label><input type="text" id="staff-name" class="w-full px-4 py-2 bg-gray-50 border rounded-lg outline-none focus:ring-2 focus:border-brand-500"></div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Jabatan *</label><input type="text" id="staff-role" class="w-full px-4 py-2 bg-gray-50 border rounded-lg outline-none focus:ring-2 focus:border-brand-500"></div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Upload Foto (Format 3x4) *</label>
+                    <input id="staff-photo" type="file" accept="image/png, image/jpeg, image/jpg" onchange="previewStaffPhoto(this)" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-gray-100 border border-gray-200 rounded-lg cursor-pointer">
+                    <div id="staff-photo-preview-container" class="mt-4 hidden rounded-lg bg-gray-50 mx-auto overflow-hidden border w-[120px] h-[160px] flex items-center justify-center"></div>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t bg-gray-50 flex justify-end gap-3">
+                <button onclick="closeModals()" class="px-5 py-2 text-gray-600 bg-white border rounded-lg hover:bg-gray-50">Batal</button>
+                <button onclick="saveStaff()" class="px-5 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 shadow flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke Cloud</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Prestasi Modal -->
+    <div id="add-prestasi-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden transform scale-95 opacity-0 transition-all duration-300 pointer-events-auto" id="add-prestasi-modal-content">
+            <div class="px-6 py-4 border-b flex justify-between items-center bg-gray-50">
+                <h3 class="text-xl font-bold text-gray-800 font-heading"><i class="fa-solid fa-trophy text-brand-gold mr-2"></i> Tambah Prestasi</h3>
+                <button onclick="closeModals()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-1 space-y-5">
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Nama Prestasi *</label><input type="text" id="prestasi-title" class="w-full px-4 py-2 bg-gray-50 border rounded-lg outline-none focus:ring-2 focus:border-brand-500"></div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Tahun *</label><input type="text" id="prestasi-year" class="w-full px-4 py-2 bg-gray-50 border rounded-lg outline-none focus:ring-2 focus:border-brand-500"></div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi Singkat / Keterangan Tambahan (Opsional)</label><textarea id="prestasi-desc" rows="3" class="w-full px-4 py-2 bg-gray-50 border rounded-lg outline-none focus:ring-2 focus:border-brand-500" placeholder="Ceritakan detail prestasi..."></textarea></div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Upload Media (Gambar JPG/PNG / Video Maks 5MB) *</label>
+                    <input id="prestasi-media" type="file" accept="image/png, image/jpeg, image/jpg, video/mp4, video/webm" onchange="previewPrestasiMedia(this)" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-gray-100 border border-gray-200 rounded-lg cursor-pointer">
+                    <div id="prestasi-photo-preview-container" class="mt-4 hidden rounded-lg bg-gray-50 mx-auto overflow-hidden border w-full h-48 flex items-center justify-center"></div>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t bg-gray-50 flex justify-end gap-3">
+                <button onclick="closeModals()" class="px-5 py-2 text-gray-600 bg-white border rounded-lg hover:bg-gray-50">Batal</button>
+                <button onclick="savePrestasi()" class="px-5 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 shadow flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke Cloud</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Ekskul Modal -->
+    <div id="add-ekskul-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden transform scale-95 opacity-0 transition-all duration-300 pointer-events-auto" id="add-ekskul-modal-content">
+            <div class="px-6 py-4 border-b flex justify-between items-center bg-gray-50">
+                <h3 class="text-xl font-bold text-gray-800 font-heading"><i class="fa-solid fa-basketball text-brand-500 mr-2"></i> Tambah Ekstrakurikuler</h3>
+                <button onclick="closeModals()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-1 space-y-5">
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Nama Kegiatan *</label><input type="text" id="ekskul-title" class="w-full px-4 py-2 bg-gray-50 border rounded-lg outline-none focus:ring-2 focus:border-brand-500"></div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi Singkat *</label><textarea id="ekskul-desc" rows="3" class="w-full px-4 py-2 bg-gray-50 border rounded-lg outline-none focus:ring-2 focus:border-brand-500"></textarea></div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Upload Media (Gambar JPG/PNG / Video Maks 5MB) *</label>
+                    <input id="ekskul-media" type="file" accept="image/png, image/jpeg, image/jpg, video/mp4, video/webm" onchange="previewEkskulMedia(this)" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-gray-100 border border-gray-200 rounded-lg cursor-pointer mb-3">
+                    <div class="flex items-center gap-2 mb-3"><div class="h-px bg-gray-200 flex-1"></div><span class="text-xs text-gray-400 font-medium">ATAU</span><div class="h-px bg-gray-200 flex-1"></div></div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Gunakan Tautan Video (YouTube / Google Drive)</label>
+                    <input type="text" id="ekskul-media-url" placeholder="https://youtu.be/..." onchange="previewEkskulMediaUrl()" class="w-full px-4 py-2 bg-gray-50 border rounded-lg outline-none focus:ring-2 focus:border-brand-500 mb-2">
+                    <div id="ekskul-media-preview-container" class="hidden rounded-lg bg-gray-50 mx-auto overflow-hidden border w-full h-48 flex items-center justify-center"></div>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t bg-gray-50 flex justify-end gap-3">
+                <button onclick="closeModals()" class="px-5 py-2 text-gray-600 bg-white border rounded-lg hover:bg-gray-50">Batal</button>
+                <button onclick="saveEkskul()" class="px-5 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 shadow flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke Cloud</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- News Detail Modal -->
+    <div id="news-detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden transform scale-95 opacity-0 transition-all duration-300 pointer-events-auto" id="news-detail-modal-content">
+            <div class="px-6 py-4 border-b flex justify-between items-center bg-gray-50 sticky top-0 z-10">
+                <h3 class="text-xl font-bold text-gray-800 font-heading line-clamp-1 flex-1 pr-4" id="detail-title">Judul Berita</h3>
+                <button onclick="closeModals()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-1">
+                <div class="text-sm text-brand-600 font-medium mb-4 flex items-center gap-2"><i class="fa-regular fa-calendar"></i> <span id="detail-date">Tanggal</span></div>
+                <div id="detail-media-container" class="mb-6 rounded-xl overflow-hidden bg-gray-100 flex justify-center"></div>
+                <div id="detail-content" class="text-gray-700 leading-relaxed whitespace-pre-line text-base md:text-lg"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prestasi Detail Modal -->
+    <div id="prestasi-detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden transform scale-95 opacity-0 transition-all duration-300 pointer-events-auto" id="prestasi-detail-modal-content">
+            <div class="px-6 py-4 border-b flex justify-between items-center bg-gray-50 sticky top-0 z-10">
+                <h3 class="text-xl font-bold text-gray-800 font-heading line-clamp-1 flex-1 pr-4" id="prestasi-detail-title">Judul Prestasi</h3>
+                <button onclick="closeModals()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-1">
+                <div class="text-sm text-brand-gold font-bold mb-4 flex items-center gap-2"><i class="fa-solid fa-medal"></i> <span id="prestasi-detail-year">Tahun</span></div>
+                <div id="prestasi-detail-media-container" class="mb-6 rounded-xl overflow-hidden bg-gray-100 flex justify-center"></div>
+                <div id="prestasi-detail-content" class="text-gray-700 leading-relaxed whitespace-pre-line text-base md:text-lg"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ekskul Detail Modal -->
+    <div id="ekskul-detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden transform scale-95 opacity-0 transition-all duration-300 pointer-events-auto" id="ekskul-detail-modal-content">
+            <div class="px-6 py-4 border-b flex justify-between items-center bg-gray-50 sticky top-0 z-10">
+                <h3 class="text-xl font-bold text-gray-800 font-heading line-clamp-1 flex-1 pr-4" id="ekskul-detail-title">Nama Kegiatan</h3>
+                <button onclick="closeModals()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-1">
+                <div id="ekskul-detail-media-container" class="mb-6 rounded-xl overflow-hidden bg-gray-100 flex justify-center"></div>
+                <div id="ekskul-detail-content" class="text-gray-700 leading-relaxed whitespace-pre-line text-base md:text-lg"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Alumni Modal -->
+    <div id="add-alumni-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden transform scale-95 opacity-0 transition-all duration-300 pointer-events-auto" id="add-alumni-modal-content">
+            <div class="px-6 py-4 border-b flex justify-between items-center bg-gray-50">
+                <h3 class="text-xl font-bold text-gray-800 font-heading"><i class="fa-solid fa-user-graduate text-brand-500 mr-2"></i> Tambah Data Alumni</h3>
+                <button onclick="closeModals()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-1">
+                <div class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap *</label>
+                        <input type="text" id="alumni-name" class="w-full px-4 py-2 bg-gray-50 border rounded-lg outline-none focus:ring-2 focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tahun Lulus (Contoh: 2023) *</label>
+                        <input type="number" id="alumni-year" placeholder="2023" class="w-full px-4 py-2 bg-gray-50 border rounded-lg outline-none focus:ring-2 focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Upload Foto (Format 3x4) *</label>
+                        <input id="alumni-photo" type="file" accept="image/png, image/jpeg, image/jpg" onchange="previewAlumniPhoto(this)" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-gray-100 file:text-gray-700 border border-gray-200 rounded-lg cursor-pointer">
+                        <div id="alumni-photo-preview-container" class="mt-4 hidden rounded-lg bg-gray-50 mx-auto overflow-hidden border w-[120px] h-[160px] flex items-center justify-center"></div>
+                        <p class="text-xs text-gray-500 mt-2 text-center">Foto akan otomatis dipotong sesuai rasio 3:4 (Potret).</p>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t bg-gray-50 flex justify-end gap-3">
+                <button onclick="closeModals()" class="px-5 py-2 text-gray-600 bg-white border rounded-lg hover:bg-gray-50 font-medium">Batal</button>
+                <button onclick="saveAlumni()" class="px-5 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 font-medium shadow flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke Cloud</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase System & Core Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global State Array for local rendering
+        const state = {
+            isAdminLoggedIn: false,
+            logoUrl: '',
+            bgUrl: 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80',
+            runningText: 'Selamat Datang di Website Resmi SD Alkhairaat 1 Palu. Pendaftaran Peserta Didik Baru Telah Dibuka!',
+            hero: { badge: 'Unggul & Berakhlak Mulia', title1: 'Selamat Datang di', titleHighlight: 'SD Alkhairaat 1', title2: 'Palu', desc: 'Membangun generasi cerdas, kreatif, dan berlandaskan nilai-nilai Islami untuk masa depan yang lebih baik.' },
+            stats: { akreditasi: 'A', siswa: '450+', guru: '35', ekskul: '20+' },
+            profile: { description: 'SD Alkhairaat 1 Palu adalah lembaga pendidikan dasar berlandaskan nilai-nilai keislaman Ahlussunnah wal Jamaah. Kami berdedikasi untuk mencetak generasi yang tidak hanya cerdas secara intelektual, tetapi juga memiliki kepekaan sosial dan akhlakul karimah.', vision: 'Menjadi sekolah dasar unggulan yang mencetak generasi berprestasi, berakhlak mulia, dan berwawasan global.', mission: '1. Menyelenggarakan proses pembelajaran yang inovatif.\n2. Menanamkan nilai keislaman.\n3. Mengembangkan potensi siswa.' },
+            ppdb: { isActive: true, title: 'Penerimaan Peserta Didik Baru', desc: 'Silakan isi formulir pendaftaran di bawah ini untuk mendaftar secara online. Pastikan data yang dimasukkan sudah benar.', formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLScXQ-2vG2K18vV_D7e887Z7-L8q8f1MvNlP7Xm8o8Pq2vL7vA/viewform?embedded=true' },
+            social: { facebook: 'https://facebook.com', instagram: 'https://instagram.com', tiktok: 'https://tiktok.com', youtube: 'https://youtube.com' },
+            staff: [],
+            prestasi: [],
+            ekskul: [],
+            news: [],
+            alumni: []
+        };
+
+        // Firebase Setup variables
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'sdalkhairaat1-demo-id';
+        let db, auth;
+        let isCloudConnected = false;
+
+        // Temporary vars for Base64 Uploads
+        let tempUploadType = null;
+        let tempUploadBase64 = null;
+        let tempStaffBase64 = null;
+        let tempPrestasiType = null;
+        let tempPrestasiBase64 = null;
+        let tempEkskulType = null;
+        let tempEkskulBase64 = null;
+        let tempAlumniBase64 = null;
+
+        // Setup Year
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    console.log("Firebase tidak dikonfigurasi. Menggunakan data lokal (tidak sinkron).");
+                    renderAll();
+                    return;
+                }
+                
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (typeof __initial_auth_token !== 'undefined') {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                if (auth.currentUser) {
+                    isCloudConnected = true;
+                    setupRealtimeSync();
+                }
+            } catch (error) {
+                console.error("Gagal terhubung ke Cloud Database:", error);
+                renderAll();
+            }
+        }
+
+        function setupRealtimeSync() {
+            if (!auth.currentUser) return;
+            
+            // 1. Config Document (Hero, Profile, BG, Logo)
+            const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'website_config', 'main');
+            
+            // Periksa & buat Config Default jika database masih kosong
+            getDoc(configRef).then(docSnap => {
+                if (!docSnap.exists()) {
+                    setDoc(configRef, {
+                        bgUrl: state.bgUrl,
+                        logoUrl: state.logoUrl,
+                        runningText: state.runningText,
+                        hero: state.hero,
+                        stats: state.stats,
+                        profile: state.profile,
+                        ppdb: state.ppdb,
+                        social: state.social
+                    });
+                }
+            });
+
+            onSnapshot(configRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    if(data.bgUrl) state.bgUrl = data.bgUrl;
+                    if(data.logoUrl !== undefined) state.logoUrl = data.logoUrl;
+                    if(data.runningText !== undefined) state.runningText = data.runningText;
+                    if(data.hero) state.hero = data.hero;
+                    if(data.stats) state.stats = data.stats;
+                    if(data.profile) state.profile = data.profile;
+                    if(data.ppdb) state.ppdb = data.ppdb;
+                    if(data.social) state.social = data.social;
+                    
+                    renderLogo();
+                    renderHeroText();
+                    renderStats();
+                    renderProfile();
+                    renderPPDB();
+                    renderSocial();
+                    document.getElementById('hero-bg-image').src = state.bgUrl;
+                }
+            }, (error) => console.error("Config sync error", error));
+
+            // 2. News Collection
+            const newsRef = collection(db, 'artifacts', appId, 'public', 'data', 'news');
+            onSnapshot(newsRef, (snapshot) => {
+                const arr = [];
+                snapshot.forEach(doc => arr.push({ id: doc.id, ...doc.data() }));
+                // Sort by timestamp descending
+                state.news = arr.sort((a,b) => b.timestamp - a.timestamp);
+                renderPublicNews();
+                renderAdminNews();
+            }, (error) => console.error("News sync error", error));
+
+            // 3. Staff Collection
+            const staffRef = collection(db, 'artifacts', appId, 'public', 'data', 'staff');
+            onSnapshot(staffRef, (snapshot) => {
+                const arr = [];
+                snapshot.forEach(doc => arr.push({ id: doc.id, ...doc.data() }));
+                state.staff = arr.sort((a,b) => b.timestamp - a.timestamp);
+                renderPublicStaff();
+                renderAdminStaff();
+            }, (error) => console.error("Staff sync error", error));
+
+            // 4. Prestasi Collection
+            const prestasiRef = collection(db, 'artifacts', appId, 'public', 'data', 'prestasi');
+            onSnapshot(prestasiRef, (snapshot) => {
+                const arr = [];
+                snapshot.forEach(doc => arr.push({ id: doc.id, ...doc.data() }));
+                state.prestasi = arr.sort((a,b) => b.timestamp - a.timestamp);
+                renderPublicPrestasi();
+                renderAdminPrestasi();
+            }, (error) => console.error("Prestasi sync error", error));
+
+            // 5. Ekskul Collection
+            const ekskulRef = collection(db, 'artifacts', appId, 'public', 'data', 'ekskul');
+            onSnapshot(ekskulRef, (snapshot) => {
+                const arr = [];
+                snapshot.forEach(doc => arr.push({ id: doc.id, ...doc.data() }));
+                state.ekskul = arr.sort((a,b) => b.timestamp - a.timestamp);
+                renderPublicEkskul();
+                renderAdminEkskul();
+            }, (error) => console.error("Ekskul sync error", error));
+
+            // 6. Alumni Collection
+            const alumniRef = collection(db, 'artifacts', appId, 'public', 'data', 'alumni');
+            onSnapshot(alumniRef, (snapshot) => {
+                const arr = [];
+                snapshot.forEach(doc => arr.push({ id: doc.id, ...doc.data() }));
+                // Sort by Year descending, then Name ascending
+                state.alumni = arr.sort((a,b) => b.year - a.year || a.name.localeCompare(b.name));
+                updateAlumniYearOptions();
+                renderPublicAlumni();
+                renderAdminAlumni();
+            }, (error) => console.error("Alumni sync error", error));
+        }
+
+        // Fungsi wajib untuk mengecilkan ukuran gambar sebelum masuk ke Database (maks 1MB)
+        async function compressImageToBase64(file, maxWidth = 800, quality = 0.7) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.src = e.target.result;
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                };
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        async function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        function showLoading(show) {
+            const el = document.getElementById('global-loading');
+            if (show) el.classList.replace('hidden', 'flex');
+            else el.classList.replace('flex', 'hidden');
+        }
+
+        // Make functions global since type="module" isolates scopes
+        window.showToast = function(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const icon = type === 'success' ? '<i class="fa-solid fa-circle-check text-emerald-500 text-xl"></i>' : 
+                         type === 'error' ? '<i class="fa-solid fa-circle-exclamation text-red-500 text-xl"></i>' : 
+                         '<i class="fa-solid fa-circle-info text-blue-500 text-xl"></i>';
+            const border = type === 'success' ? 'border-emerald-500' : type === 'error' ? 'border-red-500' : 'border-blue-500';
+
+            toast.className = `toast-enter flex items-center gap-3 bg-white px-5 py-4 rounded-xl shadow-xl border-l-4 ${border} min-w-[300px] pointer-events-auto`;
+            toast.innerHTML = `${icon}<div class="flex-1 text-sm font-medium text-gray-700">${message}</div>
+                               <button onclick="this.parentElement.remove()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3500);
+        }
+
+        window.showView = function(viewName) {
+            if (viewName === 'admin' && !state.isAdminLoggedIn) {
+                window.showToast('Akses ditolak. Silakan login.', 'error');
+                window.openLoginModal();
+                return;
+            }
+            document.getElementById('public-view').classList.add('hidden');
+            document.getElementById('admin-view').classList.add('hidden');
+            document.getElementById(viewName + '-view').classList.remove('hidden');
+            window.scrollTo(0,0);
+            if (viewName === 'admin') {
+                renderHeroText(); renderProfile(); // Ensure admin inputs are filled
+            }
+        }
+
+        window.toggleMobileMenu = function() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        window.openLoginModal = function() {
+            document.getElementById('modal-overlay').classList.remove('hidden');
+            const m = document.getElementById('login-modal'); m.classList.remove('hidden');
+            setTimeout(() => document.getElementById('login-modal-content').classList.replace('scale-95', 'scale-100'), 10);
+            setTimeout(() => document.getElementById('login-modal-content').classList.replace('opacity-0', 'opacity-100'), 10);
+            document.getElementById('login-pin').value = '';
+            document.getElementById('login-pin').focus();
+        }
+
+        window.closeModals = function() {
+            const contents = document.querySelectorAll('#login-modal-content, #add-news-modal-content, #add-staff-modal-content, #add-prestasi-modal-content, #add-ekskul-modal-content, #news-detail-modal-content, #prestasi-detail-modal-content, #ekskul-detail-modal-content, #add-alumni-modal-content');
+            contents.forEach(c => { c.classList.replace('scale-100', 'scale-95'); c.classList.replace('opacity-100', 'opacity-0'); });
+            
+            // Stop videos
+            const videos = document.querySelectorAll('#detail-media-container video, #prestasi-detail-media-container video, #ekskul-detail-media-container video');
+            videos.forEach(v => v.pause());
+
+            setTimeout(() => {
+                document.getElementById('modal-overlay').classList.add('hidden');
+                document.querySelectorAll('#login-modal, #add-news-modal, #add-staff-modal, #add-prestasi-modal, #add-ekskul-modal, #news-detail-modal, #prestasi-detail-modal, #ekskul-detail-modal, #add-alumni-modal').forEach(m => m.classList.add('hidden'));
+                tempUploadBase64 = tempStaffBase64 = tempPrestasiBase64 = tempEkskulBase64 = tempAlumniBase64 = null;
+                tempUploadType = tempEkskulType = tempPrestasiType = null;
+                document.querySelectorAll('input[type="file"]').forEach(i => i.value = '');
+                const urlInputs = document.querySelectorAll('#news-media-url, #ekskul-media-url'); 
+                urlInputs.forEach(i => { if(i) i.value = '' });
+                document.querySelectorAll('#media-preview-container, #staff-photo-preview-container, #prestasi-photo-preview-container, #ekskul-media-preview-container, #alumni-photo-preview-container').forEach(c => { c.innerHTML = ''; c.classList.add('hidden'); });
+                document.querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(i => { if(i.id && (i.id.startsWith('news-')||i.id.startsWith('staff-')||i.id.startsWith('prestasi-')||i.id.startsWith('ekskul-')||i.id.startsWith('alumni-'))) i.value = ''; });
+            }, 300);
+        }
+
+        window.handleLogin = function() {
+            if (document.getElementById('login-pin').value === 'Sd123456') {
+                state.isAdminLoggedIn = true;
+                window.showToast('Berhasil masuk ke Dashboard!', 'success');
+                window.closeModals();
+                updateNavUI();
+                window.showView('admin');
+            } else {
+                window.showToast('Password salah!', 'error');
+            }
+        }
+
+        window.logout = function() {
+            state.isAdminLoggedIn = false;
+            window.showToast('Anda telah keluar dari Admin.', 'info');
+            updateNavUI();
+            window.showView('public');
+        }
+
+        function updateNavUI() {
+            const acts = state.isAdminLoggedIn ? ['add', 'remove'] : ['remove', 'add'];
+            document.getElementById('nav-login-btn').classList[acts[1]]('hidden');
+            document.getElementById('nav-admin-btn').classList[acts[0]]('hidden');
+            document.getElementById('mobile-login-btn').classList[acts[1]]('hidden');
+            document.getElementById('mobile-admin-btn').classList[acts[0]]('hidden');
+        }
+
+        window.saveHeroText = async function() {
+            const h = {
+                badge: document.getElementById('admin-hero-badge').value.trim(),
+                title1: document.getElementById('admin-hero-title1').value.trim(),
+                titleHighlight: document.getElementById('admin-hero-highlight').value.trim(),
+                title2: document.getElementById('admin-hero-title2').value.trim(),
+                desc: document.getElementById('admin-hero-desc').value.trim()
+            };
+            const rt = document.getElementById('admin-running-text').value.trim();
+            
+            if (!isCloudConnected || !auth.currentUser) return;
+            showLoading(true);
+            try {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'website_config', 'main'), { hero: h, runningText: rt });
+                window.showToast('Teks beranda berhasil diperbarui!', 'success');
+            } catch(e) { window.showToast('Gagal: ' + e.message, 'error'); }
+            showLoading(false);
+        }
+
+        window.saveStats = async function() {
+            const s = {
+                akreditasi: document.getElementById('admin-stat-akreditasi').value.trim(),
+                siswa: document.getElementById('admin-stat-siswa').value.trim(),
+                guru: document.getElementById('admin-stat-guru').value.trim(),
+                ekskul: document.getElementById('admin-stat-ekskul').value.trim()
+            };
+            if (!isCloudConnected || !auth.currentUser) return;
+            showLoading(true);
+            try {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'website_config', 'main'), { stats: s });
+                window.showToast('Statistik sekolah berhasil diperbarui!', 'success');
+            } catch(e) { window.showToast('Gagal: ' + e.message, 'error'); }
+            showLoading(false);
+        }
+
+        window.saveProfile = async function() {
+            const p = {
+                description: document.getElementById('admin-profile-desc').value.trim(),
+                vision: document.getElementById('admin-profile-vision').value.trim(),
+                mission: document.getElementById('admin-profile-mission').value.trim()
+            };
+            if (!p.description || !p.vision || !p.mission) { window.showToast('Mohon lengkapi profil.', 'error'); return; }
+            if (!isCloudConnected || !auth.currentUser) return;
+            showLoading(true);
+            try {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'website_config', 'main'), { profile: p });
+                window.showToast('Profil berhasil diperbarui!', 'success');
+            } catch(e) { window.showToast('Gagal: ' + e.message, 'error'); }
+            showLoading(false);
+        }
+
+        window.savePPDB = async function() {
+            const data = {
+                isActive: document.getElementById('admin-ppdb-active').checked,
+                title: document.getElementById('admin-ppdb-title').value.trim(),
+                desc: document.getElementById('admin-ppdb-desc').value.trim(),
+                formUrl: document.getElementById('admin-ppdb-url').value.trim()
+            };
+            if (!isCloudConnected || !auth.currentUser) return;
+            showLoading(true);
+            try {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'website_config', 'main'), { ppdb: data });
+                window.showToast('Pengaturan Formulir PPDB berhasil diperbarui!', 'success');
+            } catch(e) { window.showToast('Gagal: ' + e.message, 'error'); }
+            showLoading(false);
+        }
+
+        window.saveSocial = async function() {
+            const soc = {
+                facebook: document.getElementById('admin-soc-fb').value.trim(),
+                instagram: document.getElementById('admin-soc-ig').value.trim(),
+                tiktok: document.getElementById('admin-soc-tt').value.trim(),
+                youtube: document.getElementById('admin-soc-yt').value.trim()
+            };
+            if (!isCloudConnected || !auth.currentUser) return;
+            showLoading(true);
+            try {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'website_config', 'main'), { social: soc });
+                window.showToast('Link Media Sosial berhasil diperbarui!', 'success');
+            } catch(e) { window.showToast('Gagal: ' + e.message, 'error'); }
+            showLoading(false);
+        }
+
+        window.updateBackground = async function() {
+            const file = document.getElementById('bg-upload-input').files[0];
+            if (!file) { window.showToast('Pilih gambar!', 'error'); return; }
+            showLoading(true);
+            try {
+                const b64 = await compressImageToBase64(file, 1600, 0.6); // Compress heavy BG
+                if(isCloudConnected && auth.currentUser) {
+                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'website_config', 'main'), { bgUrl: b64 });
+                    window.showToast('Background tersimpan!', 'success');
+                }
+            } catch(e) { window.showToast('Gagal proses gambar.', 'error'); }
+            showLoading(false);
+        }
+
+        window.updateLogo = async function() {
+            const file = document.getElementById('logo-upload-input').files[0];
+            if (!file) { window.showToast('Pilih logo!', 'error'); return; }
+            showLoading(true);
+            try {
+                const b64 = await compressImageToBase64(file, 300, 0.8);
+                if(isCloudConnected && auth.currentUser) {
+                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'website_config', 'main'), { logoUrl: b64 });
+                    window.showToast('Logo tersimpan!', 'success');
+                }
+            } catch(e) { window.showToast('Gagal proses logo.', 'error'); }
+            showLoading(false);
+        }
+
+        window.openAddNewsModal = function() {
+            document.getElementById('modal-overlay').classList.remove('hidden');
+            const m = document.getElementById('add-news-modal'); m.classList.remove('hidden');
+            setTimeout(() => document.getElementById('add-news-modal-content').classList.replace('scale-95', 'scale-100'), 10);
+            setTimeout(() => document.getElementById('add-news-modal-content').classList.replace('opacity-0', 'opacity-100'), 10);
+        }
+
+        // Ekstraktor URL YouTube & Drive
+        function getYouTubeEmbedUrl(url) {
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|shorts\/|watch\?v=|&v=)([^#&?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[2].length === 11) ? 'https://www.youtube.com/embed/' + match[2] : null;
+        }
+
+        function getDriveEmbedUrl(url) {
+            const match = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)\//);
+            return match ? `https://drive.google.com/file/d/${match[1]}/preview` : null;
+        }
+
+        window.previewMediaUrl = function() {
+            const url = document.getElementById('news-media-url').value.trim();
+            const container = document.getElementById('media-preview-container');
+            const fileInput = document.getElementById('news-media');
+            
+            if (!url) {
+                if (fileInput.files.length > 0) previewMedia(fileInput);
+                else { container.classList.add('hidden'); container.innerHTML = ''; tempUploadType = tempUploadBase64 = null; }
+                return;
+            }
+            
+            fileInput.value = ''; // Hapus file jika ada yang mengetik URL
+            const ytUrl = getYouTubeEmbedUrl(url);
+            const driveUrl = getDriveEmbedUrl(url);
+
+            if (ytUrl) {
+                tempUploadType = 'youtube';
+                tempUploadBase64 = ytUrl;
+                container.innerHTML = `<iframe src="${ytUrl}" class="w-full h-full rounded" frameborder="0" allowfullscreen></iframe>`;
+                container.classList.remove('hidden');
+            } else if (driveUrl) {
+                tempUploadType = 'gdrive';
+                tempUploadBase64 = driveUrl;
+                container.innerHTML = `<iframe src="${driveUrl}" class="w-full h-full rounded" allow="autoplay"></iframe>`;
+                container.classList.remove('hidden');
+            } else {
+                container.innerHTML = `<p class="text-red-500 text-sm font-medium">Link tidak dikenali. Pastikan dari YouTube atau Google Drive.</p>`;
+                container.classList.remove('hidden');
+                tempUploadType = tempUploadBase64 = null;
+            }
+        }
+
+        window.previewMedia = async function(input) {
+            const file = input.files[0];
+            const container = document.getElementById('media-preview-container');
+            const urlInput = document.getElementById('news-media-url');
+            if (urlInput) urlInput.value = ''; // Hapus URL jika memilih file komputer
+
+            if (!file) return;
+
+            if (file.type.startsWith('video/')) {
+                if (file.size > 5 * 1024 * 1024) {
+                    window.showToast('Video terlalu besar! Maksimal 5MB untuk database Cloud ini.', 'error');
+                    input.value = ''; return;
+                }
+                tempUploadType = 'video';
+                tempUploadBase64 = await fileToBase64(file);
+                container.innerHTML = `<video src="${tempUploadBase64}" controls class="max-h-full max-w-full rounded"></video>`;
+            } else if (file.type.startsWith('image/')) {
+                tempUploadType = 'image';
+                tempUploadBase64 = await compressImageToBase64(file, 800, 0.7); // Compress to save Cloud DB
+                container.innerHTML = `<img src="${tempUploadBase64}" class="max-h-full max-w-full object-contain rounded">`;
+            } else {
+                window.showToast('Format tidak didukung!', 'error'); input.value = ''; return;
+            }
+            container.classList.remove('hidden');
+        }
+
+        window.saveNews = async function() {
+            const title = document.getElementById('news-title').value.trim();
+            const content = document.getElementById('news-content').value.trim();
+            if (!title || !content || !tempUploadBase64) { window.showToast('Lengkapi semua data!', 'error'); return; }
+            
+            if (!isCloudConnected || !auth.currentUser) return;
+            showLoading(true);
+            
+            const d = new Date();
+            const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            const dateStr = `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+            const ts = Date.now();
+
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'news', ts.toString()), {
+                    title: title, content: content, mediaType: tempUploadType, mediaUrl: tempUploadBase64, date: dateStr, timestamp: ts
+                });
+                window.showToast('Berita dipublikasikan!', 'success');
+                window.closeModals();
+            } catch(e) { window.showToast('Gagal simpan (Mungkin ukuran terlalu besar)', 'error'); }
+            showLoading(false);
+        }
+
+        window.deleteNews = async function(id) {
+            if(!isCloudConnected || !auth.currentUser) return;
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'news', id.toString()));
+            window.showToast('Berita dihapus', 'info');
+        }
+
+        // Staff
+        window.openAddStaffModal = function() {
+            document.getElementById('modal-overlay').classList.remove('hidden');
+            const m = document.getElementById('add-staff-modal'); m.classList.remove('hidden');
+            setTimeout(() => document.getElementById('add-staff-modal-content').classList.replace('scale-95', 'scale-100'), 10);
+            setTimeout(() => document.getElementById('add-staff-modal-content').classList.replace('opacity-0', 'opacity-100'), 10);
+        }
+
+        window.previewStaffPhoto = async function(input) {
+            const file = input.files[0];
+            const c = document.getElementById('staff-photo-preview-container');
+            if(!file || !file.type.startsWith('image/')) { window.showToast('Pilih JPG/PNG', 'error'); input.value=''; return; }
+            tempStaffBase64 = await compressImageToBase64(file, 400, 0.8);
+            c.innerHTML = `<img src="${tempStaffBase64}" class="w-full h-full object-cover object-top">`;
+            c.classList.remove('hidden');
+        }
+
+        window.saveStaff = async function() {
+            const n = document.getElementById('staff-name').value.trim();
+            const r = document.getElementById('staff-role').value.trim();
+            if(!n || !r || !tempStaffBase64) { window.showToast('Lengkapi form', 'error'); return; }
+            if(!isCloudConnected || !auth.currentUser) return;
+            showLoading(true);
+            try {
+                const ts = Date.now();
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'staff', ts.toString()), {
+                    name: n, role: r, photoUrl: tempStaffBase64, timestamp: ts
+                });
+                window.showToast('Staf disimpan!', 'success'); window.closeModals();
+            } catch(e) { window.showToast('Gagal: ' + e.message, 'error'); }
+            showLoading(false);
+        }
+
+        window.deleteStaff = async function(id) {
+            if(!isCloudConnected || !auth.currentUser) return;
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'staff', id.toString()));
+            window.showToast('Staf dihapus', 'info');
+        }
+
+        // Prestasi
+        window.openAddPrestasiModal = function() {
+            document.getElementById('modal-overlay').classList.remove('hidden');
+            const m = document.getElementById('add-prestasi-modal'); m.classList.remove('hidden');
+            setTimeout(() => document.getElementById('add-prestasi-modal-content').classList.replace('scale-95', 'scale-100'), 10);
+            setTimeout(() => document.getElementById('add-prestasi-modal-content').classList.replace('opacity-0', 'opacity-100'), 10);
+        }
+
+        window.previewPrestasiMedia = async function(input) {
+            const file = input.files[0];
+            const c = document.getElementById('prestasi-photo-preview-container');
+            if(!file) return;
+
+            if (file.type.startsWith('video/')) {
+                if (file.size > 5 * 1024 * 1024) {
+                    window.showToast('Video melebihi batas 5MB!', 'error');
+                    input.value = ''; return;
+                }
+                tempPrestasiType = 'video';
+                tempPrestasiBase64 = await fileToBase64(file);
+                c.innerHTML = `<video src="${tempPrestasiBase64}" controls class="max-h-full max-w-full rounded"></video>`;
+            } else if (file.type.startsWith('image/')) {
+                tempPrestasiType = 'image';
+                tempPrestasiBase64 = await compressImageToBase64(file, 600, 0.8);
+                c.innerHTML = `<img src="${tempPrestasiBase64}" class="w-full h-full object-cover">`;
+            } else {
+                window.showToast('Format tidak didukung!', 'error'); input.value=''; return;
+            }
+            c.classList.remove('hidden');
+        }
+
+        window.savePrestasi = async function() {
+            const t = document.getElementById('prestasi-title').value.trim();
+            const y = document.getElementById('prestasi-year').value.trim();
+            const d = document.getElementById('prestasi-desc').value.trim();
+            if(!t || !y || !tempPrestasiBase64) { window.showToast('Lengkapi form', 'error'); return; }
+            if(!isCloudConnected || !auth.currentUser) return;
+            showLoading(true);
+            try {
+                const ts = Date.now();
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'prestasi', ts.toString()), {
+                    title: t, year: y, desc: d, photoUrl: tempPrestasiBase64, mediaType: tempPrestasiType || 'image', timestamp: ts
+                });
+                window.showToast('Prestasi disimpan!', 'success'); window.closeModals();
+            } catch(e) { window.showToast('Gagal: ' + e.message, 'error'); }
+            showLoading(false);
+        }
+
+        window.deletePrestasi = async function(id) {
+            if(!isCloudConnected || !auth.currentUser) return;
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'prestasi', id.toString()));
+            window.showToast('Prestasi dihapus', 'info');
+        }
+
+        // Ekstrakurikuler
+        window.openAddEkskulModal = function() {
+            document.getElementById('modal-overlay').classList.remove('hidden');
+            const m = document.getElementById('add-ekskul-modal'); m.classList.remove('hidden');
+            setTimeout(() => document.getElementById('add-ekskul-modal-content').classList.replace('scale-95', 'scale-100'), 10);
+            setTimeout(() => document.getElementById('add-ekskul-modal-content').classList.replace('opacity-0', 'opacity-100'), 10);
+        }
+
+        window.previewEkskulMediaUrl = function() {
+            const url = document.getElementById('ekskul-media-url').value.trim();
+            const container = document.getElementById('ekskul-media-preview-container');
+            const fileInput = document.getElementById('ekskul-media');
+            
+            if (!url) {
+                if (fileInput.files.length > 0) previewEkskulMedia(fileInput);
+                else { container.classList.add('hidden'); container.innerHTML = ''; tempEkskulType = tempEkskulBase64 = null; }
+                return;
+            }
+            
+            fileInput.value = ''; 
+            const ytUrl = getYouTubeEmbedUrl(url);
+            const driveUrl = getDriveEmbedUrl(url);
+
+            if (ytUrl) {
+                tempEkskulType = 'youtube';
+                tempEkskulBase64 = ytUrl;
+                container.innerHTML = `<iframe src="${ytUrl}" class="w-full h-full rounded" frameborder="0" allowfullscreen></iframe>`;
+                container.classList.remove('hidden');
+            } else if (driveUrl) {
+                tempEkskulType = 'gdrive';
+                tempEkskulBase64 = driveUrl;
+                container.innerHTML = `<iframe src="${driveUrl}" class="w-full h-full rounded" allow="autoplay"></iframe>`;
+                container.classList.remove('hidden');
+            } else {
+                container.innerHTML = `<p class="text-red-500 text-sm font-medium">Link tidak dikenali. Gunakan YouTube/Drive.</p>`;
+                container.classList.remove('hidden');
+                tempEkskulType = tempEkskulBase64 = null;
+            }
+        }
+
+        window.previewEkskulMedia = async function(input) {
+            const file = input.files[0];
+            const container = document.getElementById('ekskul-media-preview-container');
+            const urlInput = document.getElementById('ekskul-media-url');
+            if (urlInput) urlInput.value = '';
+
+            if (!file) return;
+
+            if (file.type.startsWith('video/')) {
+                if (file.size > 5 * 1024 * 1024) {
+                    window.showToast('Video melebihi batas 5MB!', 'error');
+                    input.value = ''; return;
+                }
+                tempEkskulType = 'video';
+                tempEkskulBase64 = await fileToBase64(file);
+                container.innerHTML = `<video src="${tempEkskulBase64}" controls class="max-h-full max-w-full rounded"></video>`;
+            } else if (file.type.startsWith('image/')) {
+                tempEkskulType = 'image';
+                tempEkskulBase64 = await compressImageToBase64(file, 800, 0.7);
+                container.innerHTML = `<img src="${tempEkskulBase64}" class="max-h-full max-w-full object-contain rounded">`;
+            } else {
+                window.showToast('Format tidak didukung!', 'error'); input.value = ''; return;
+            }
+            container.classList.remove('hidden');
+        }
+
+        window.saveEkskul = async function() {
+            const t = document.getElementById('ekskul-title').value.trim();
+            const d = document.getElementById('ekskul-desc').value.trim();
+            if(!t || !d || !tempEkskulBase64) { window.showToast('Lengkapi semua data & media', 'error'); return; }
+            if(!isCloudConnected || !auth.currentUser) return;
+            showLoading(true);
+            try {
+                const ts = Date.now();
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ekskul', ts.toString()), {
+                    title: t, desc: d, mediaType: tempEkskulType, mediaUrl: tempEkskulBase64, timestamp: ts
+                });
+                window.showToast('Ekstrakurikuler disimpan!', 'success'); window.closeModals();
+            } catch(e) { window.showToast('Gagal: ' + e.message, 'error'); }
+            showLoading(false);
+        }
+
+        window.deleteEkskul = async function(id) {
+            if(!isCloudConnected || !auth.currentUser) return;
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ekskul', id.toString()));
+            window.showToast('Ekstrakurikuler dihapus', 'info');
+        }
+
+        // Alumni
+        window.openAddAlumniModal = function() {
+            document.getElementById('modal-overlay').classList.remove('hidden');
+            const m = document.getElementById('add-alumni-modal'); m.classList.remove('hidden');
+            setTimeout(() => document.getElementById('add-alumni-modal-content').classList.replace('scale-95', 'scale-100'), 10);
+            setTimeout(() => document.getElementById('add-alumni-modal-content').classList.replace('opacity-0', 'opacity-100'), 10);
+        }
+
+        window.previewAlumniPhoto = async function(input) {
+            const file = input.files[0];
+            const c = document.getElementById('alumni-photo-preview-container');
+            if(!file || !file.type.startsWith('image/')) { window.showToast('Pilih JPG/PNG', 'error'); input.value=''; return; }
+            tempAlumniBase64 = await compressImageToBase64(file, 400, 0.8);
+            c.innerHTML = `<img src="${tempAlumniBase64}" class="w-full h-full object-cover object-top">`;
+            c.classList.remove('hidden');
+        }
+
+        window.saveAlumni = async function() {
+            const n = document.getElementById('alumni-name').value.trim();
+            const y = document.getElementById('alumni-year').value.trim();
+            if(!n || !y || !tempAlumniBase64) { window.showToast('Lengkapi semua data alumni', 'error'); return; }
+            
+            // Validation: Max 200 per year
+            const countInYear = state.alumni.filter(a => a.year === y).length;
+            if (countInYear >= 200) {
+                window.showToast(`Batas maksimal 200 alumni untuk tahun ${y} telah tercapai!`, 'error');
+                return;
+            }
+
+            if(!isCloudConnected || !auth.currentUser) return;
+            showLoading(true);
+            try {
+                const ts = Date.now();
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'alumni', ts.toString()), {
+                    name: n, year: y, photoUrl: tempAlumniBase64, timestamp: ts
+                });
+                window.showToast('Data alumni disimpan!', 'success'); window.closeModals();
+            } catch(e) { window.showToast('Gagal: ' + e.message, 'error'); }
+            showLoading(false);
+        }
+
+        window.deleteAlumni = async function(id) {
+            if(!isCloudConnected || !auth.currentUser) return;
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'alumni', id.toString()));
+            window.showToast('Data alumni dihapus', 'info');
+        }
+
+        function updateAlumniYearOptions() {
+            const years = [...new Set(state.alumni.map(a => a.year))].sort((a,b) => b - a);
+            const pSelect = document.getElementById('public-alumni-filter');
+            const aSelect = document.getElementById('admin-alumni-filter');
+            
+            if (pSelect && aSelect) {
+                const pVal = pSelect.value;
+                const aVal = aSelect.value;
+                
+                let opts = `<option value="all">Semua Tahun</option>`;
+                years.forEach(y => opts += `<option value="${y}">Tahun ${y}</option>`);
+                
+                pSelect.innerHTML = opts;
+                aSelect.innerHTML = opts;
+                
+                // Restore selection if exists
+                if(years.includes(pVal) || pVal === 'all') pSelect.value = pVal;
+                if(years.includes(aVal) || aVal === 'all') aSelect.value = aVal;
+            }
+        }
+
+        window.openNewsDetail = function(id) {
+            const newsItem = state.news.find(n => n.id === id);
+            if (!newsItem) return;
+            document.getElementById('detail-title').textContent = newsItem.title;
+            document.getElementById('detail-date').textContent = newsItem.date;
+            document.getElementById('detail-content').textContent = newsItem.content;
+            const mc = document.getElementById('detail-media-container');
+            
+            if (newsItem.mediaType === 'image') {
+                mc.innerHTML = `<img src="${newsItem.mediaUrl}" class="w-full h-auto max-h-[60vh] object-contain rounded-xl">`;
+            } else if (newsItem.mediaType === 'youtube' || newsItem.mediaType === 'gdrive') {
+                mc.innerHTML = `<iframe src="${newsItem.mediaUrl}" class="w-full aspect-video rounded-xl" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+            } else {
+                mc.innerHTML = `<video src="${newsItem.mediaUrl}" controls autoplay class="w-full h-auto max-h-[60vh] outline-none bg-black rounded-xl"></video>`;
+            }
+            document.getElementById('modal-overlay').classList.remove('hidden');
+            const m = document.getElementById('news-detail-modal'); m.classList.remove('hidden');
+            setTimeout(() => document.getElementById('news-detail-modal-content').classList.replace('scale-95', 'scale-100'), 10);
+            setTimeout(() => document.getElementById('news-detail-modal-content').classList.replace('opacity-0', 'opacity-100'), 10);
+        }
+
+        window.openPrestasiDetail = function(id) {
+            const item = state.prestasi.find(n => n.id === id);
+            if (!item) return;
+            document.getElementById('prestasi-detail-title').textContent = item.title;
+            document.getElementById('prestasi-detail-year').textContent = 'Tahun ' + item.year;
+            document.getElementById('prestasi-detail-content').textContent = item.desc || 'Informasi lebih lanjut tentang prestasi ini belum ditambahkan.';
+            const mc = document.getElementById('prestasi-detail-media-container');
+            
+            if (item.mediaType === 'video') {
+                mc.innerHTML = `<video src="${item.photoUrl}" controls autoplay class="w-full h-auto max-h-[60vh] outline-none bg-black rounded-xl"></video>`;
+            } else {
+                mc.innerHTML = `<img src="${item.photoUrl}" class="w-full h-auto max-h-[60vh] object-contain rounded-xl">`;
+            }
+            
+            document.getElementById('modal-overlay').classList.remove('hidden');
+            const m = document.getElementById('prestasi-detail-modal'); m.classList.remove('hidden');
+            setTimeout(() => document.getElementById('prestasi-detail-modal-content').classList.replace('scale-95', 'scale-100'), 10);
+            setTimeout(() => document.getElementById('prestasi-detail-modal-content').classList.replace('opacity-0', 'opacity-100'), 10);
+        }
+
+        window.openEkskulDetail = function(id) {
+            const item = state.ekskul.find(n => n.id === id);
+            if (!item) return;
+            document.getElementById('ekskul-detail-title').textContent = item.title;
+            document.getElementById('ekskul-detail-content').textContent = item.desc || '';
+            const mc = document.getElementById('ekskul-detail-media-container');
+            
+            if (item.mediaType === 'image') {
+                mc.innerHTML = `<img src="${item.mediaUrl}" class="w-full h-auto max-h-[60vh] object-contain rounded-xl">`;
+            } else if (item.mediaType === 'youtube' || item.mediaType === 'gdrive') {
+                mc.innerHTML = `<iframe src="${item.mediaUrl}" class="w-full aspect-video rounded-xl" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+            } else {
+                mc.innerHTML = `<video src="${item.mediaUrl}" controls autoplay class="w-full h-auto max-h-[60vh] outline-none bg-black rounded-xl"></video>`;
+            }
+            
+            document.getElementById('modal-overlay').classList.remove('hidden');
+            const m = document.getElementById('ekskul-detail-modal'); m.classList.remove('hidden');
+            setTimeout(() => document.getElementById('ekskul-detail-modal-content').classList.replace('scale-95', 'scale-100'), 10);
+            setTimeout(() => document.getElementById('ekskul-detail-modal-content').classList.replace('opacity-0', 'opacity-100'), 10);
+        }
+
+        function renderLogo() {
+            const icons = [document.getElementById('nav-logo-icon'), document.getElementById('footer-logo-icon')];
+            const imgs = [document.getElementById('nav-logo-img'), document.getElementById('footer-logo-img')];
+            if (state.logoUrl && state.logoUrl.trim() !== '') {
+                icons.forEach(i => i.classList.add('hidden'));
+                imgs.forEach(i => { i.src = state.logoUrl; i.classList.remove('hidden'); });
+            } else {
+                icons.forEach(i => i.classList.remove('hidden'));
+                imgs.forEach(i => i.classList.add('hidden'));
+            }
+        }
+
+        function renderHeroText() {
+            document.getElementById('public-hero-badge').textContent = state.hero.badge;
+            document.getElementById('public-hero-title1').textContent = state.hero.title1;
+            document.getElementById('public-hero-highlight').textContent = state.hero.titleHighlight;
+            document.getElementById('public-hero-title2').textContent = state.hero.title2;
+            document.getElementById('public-hero-desc').textContent = state.hero.desc;
+            
+            const prt = document.getElementById('public-running-text');
+            if(prt) prt.textContent = state.runningText;
+            
+            const ab = document.getElementById('admin-hero-badge');
+            if (ab) {
+                ab.value = state.hero.badge || '';
+                document.getElementById('admin-hero-title1').value = state.hero.title1 || '';
+                document.getElementById('admin-hero-highlight').value = state.hero.titleHighlight || '';
+                document.getElementById('admin-hero-title2').value = state.hero.title2 || '';
+                document.getElementById('admin-hero-desc').value = state.hero.desc || '';
+                document.getElementById('admin-running-text').value = state.runningText || '';
+            }
+        }
+
+        function renderStats() {
+            const pAkreditasi = document.getElementById('public-stat-akreditasi');
+            if (pAkreditasi) {
+                pAkreditasi.textContent = state.stats.akreditasi || 'A';
+                document.getElementById('public-stat-siswa').textContent = state.stats.siswa || '450+';
+                document.getElementById('public-stat-guru').textContent = state.stats.guru || '35';
+                document.getElementById('public-stat-ekskul').textContent = state.stats.ekskul || '20+';
+            }
+            
+            const aAkreditasi = document.getElementById('admin-stat-akreditasi');
+            if (aAkreditasi) {
+                aAkreditasi.value = state.stats.akreditasi || '';
+                document.getElementById('admin-stat-siswa').value = state.stats.siswa || '';
+                document.getElementById('admin-stat-guru').value = state.stats.guru || '';
+                document.getElementById('admin-stat-ekskul').value = state.stats.ekskul || '';
+            }
+        }
+
+        function renderProfile() {
+            document.getElementById('public-profile-desc').textContent = state.profile.description;
+            document.getElementById('public-profile-vision').textContent = state.profile.vision;
+            document.getElementById('public-profile-mission').textContent = state.profile.mission;
+            
+            const ad = document.getElementById('admin-profile-desc');
+            if (ad) {
+                ad.value = state.profile.description || '';
+                document.getElementById('admin-profile-vision').value = state.profile.vision || '';
+                document.getElementById('admin-profile-mission').value = state.profile.mission || '';
+            }
+        }
+
+        function renderPPDB() {
+            const section = document.getElementById('ppdb');
+            
+            if (!state.ppdb.isActive) {
+                if(section) section.classList.add('hidden');
+                // Sembunyikan juga tombol di menu atas jika ada
+                document.querySelectorAll('a[href="#ppdb"]').forEach(el => el.classList.add('hidden'));
+            } else {
+                if(section) {
+                    section.classList.remove('hidden');
+                    document.getElementById('public-ppdb-title').textContent = state.ppdb.title;
+                    document.getElementById('public-ppdb-desc').textContent = state.ppdb.desc;
+                    // Hanya update URL jika berbeda, agar iframe tidak me-reload terus menerus saat mengetik admin panel
+                    const iframe = document.getElementById('public-ppdb-iframe');
+                    if (iframe.src !== state.ppdb.formUrl) {
+                        iframe.src = state.ppdb.formUrl;
+                    }
+                }
+                // Tampilkan tombol menu PPDB
+                document.querySelectorAll('a[href="#ppdb"]').forEach(el => el.classList.remove('hidden'));
+            }
+
+            // Render ke form admin
+            const adTitle = document.getElementById('admin-ppdb-title');
+            if (adTitle) {
+                document.getElementById('admin-ppdb-active').checked = state.ppdb.isActive;
+                adTitle.value = state.ppdb.title || '';
+                document.getElementById('admin-ppdb-desc').value = state.ppdb.desc || '';
+                document.getElementById('admin-ppdb-url').value = state.ppdb.formUrl || '';
+            }
+        }
+
+        function renderSocial() {
+            const links = {
+                'soc-fb-link': state.social.facebook,
+                'soc-ig-link': state.social.instagram,
+                'soc-tt-link': state.social.tiktok,
+                'soc-yt-link': state.social.youtube
+            };
+            
+            for (const [id, url] of Object.entries(links)) {
+                const el = document.getElementById(id);
+                if (el) el.href = url || '#';
+            }
+            
+            if (document.getElementById('admin-soc-fb')) {
+                document.getElementById('admin-soc-fb').value = state.social.facebook || '';
+                document.getElementById('admin-soc-ig').value = state.social.instagram || '';
+                document.getElementById('admin-soc-tt').value = state.social.tiktok || '';
+                document.getElementById('admin-soc-yt').value = state.social.youtube || '';
+            }
+        }
+
+        function renderPublicNews() {
+            const grid = document.getElementById('public-news-grid');
+            if (state.news.length === 0) { grid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-500">Belum ada berita.</div>`; return; }
+            grid.innerHTML = state.news.map(item => {
+                let mediaHtml = '';
+                if (item.mediaType === 'image') {
+                    mediaHtml = `<img src="${item.mediaUrl}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">`;
+                } else if (item.mediaType === 'youtube') {
+                    const ytIdMatch = item.mediaUrl.match(/embed\/([^?]+)/);
+                    const ytId = ytIdMatch ? ytIdMatch[1] : '';
+                    mediaHtml = `<div class="relative w-full h-full"><img src="https://img.youtube.com/vi/${ytId}/mqdefault.jpg" class="w-full h-full object-cover"><div class="absolute inset-0 bg-black/30 flex items-center justify-center"><div class="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center text-white pl-1 shadow-lg"><i class="fa-brands fa-youtube text-xl"></i></div></div></div>`;
+                } else {
+                    mediaHtml = `<div class="relative w-full h-full flex items-center justify-center bg-gray-800"><i class="fa-solid fa-film text-4xl text-gray-600 absolute"></i><div class="absolute inset-0 bg-black/40 flex items-center justify-center"><div class="w-12 h-12 bg-white/90 rounded-full flex items-center justify-center text-brand-600 pl-1 z-10"><i class="fa-solid fa-play text-xl"></i></div></div></div>`;
+                }
+
+                return `
+                <div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border flex flex-col group">
+                    <div onclick="openNewsDetail('${item.id}')" class="h-56 relative overflow-hidden bg-gray-100 cursor-pointer">
+                        ${mediaHtml}
+                    </div>
+                    <div class="p-6 flex flex-col flex-1">
+                        <h3 onclick="openNewsDetail('${item.id}')" class="text-xl font-bold font-heading text-gray-800 mb-3 line-clamp-2 cursor-pointer">${item.title}</h3>
+                        <p class="text-gray-600 text-sm line-clamp-3 mb-4 flex-1">${item.content}</p>
+                        <button onclick="openNewsDetail('${item.id}')" class="text-brand-600 font-semibold text-sm self-start">Baca Selengkapnya <i class="fa-solid fa-arrow-right"></i></button>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        function renderAdminNews() {
+            const tbody = document.getElementById('admin-news-table');
+            if (state.news.length === 0) { tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-gray-500">Kosong</td></tr>`; return; }
+            tbody.innerHTML = state.news.map((item, i) => {
+                let thumbHtml = '';
+                if (item.mediaType === 'image') thumbHtml = `<img src="${item.mediaUrl}" class="w-full h-full object-cover">`;
+                else if (item.mediaType === 'youtube') thumbHtml = `<div class="absolute inset-0 bg-red-100 flex items-center justify-center"><i class="fa-brands fa-youtube text-red-600 text-xl"></i></div>`;
+                else if (item.mediaType === 'gdrive') thumbHtml = `<div class="absolute inset-0 bg-blue-100 flex items-center justify-center"><i class="fa-brands fa-google-drive text-blue-600 text-xl"></i></div>`;
+                else thumbHtml = `<div class="absolute inset-0 bg-black/20 flex items-center justify-center"><i class="fa-solid fa-play text-white"></i></div>`;
+
+                return `
+                <tr class="border-b">
+                    <td class="py-3 px-4">${i + 1}</td>
+                    <td class="py-3 px-4"><div class="w-16 h-12 rounded bg-gray-100 overflow-hidden relative">${thumbHtml}</div></td>
+                    <td class="py-3 px-4 font-medium"><div class="line-clamp-1">${item.title}</div></td>
+                    <td class="py-3 px-4 text-sm">${item.date}</td>
+                    <td class="py-3 px-4 text-center"><button onclick="deleteNews('${item.id}')" class="text-red-500 hover:text-red-700 w-8 h-8"><i class="fa-solid fa-trash-can"></i></button></td>
+                </tr>
+            `}).join('');
+        }
+
+        function renderPublicStaff() {
+            const grid = document.getElementById('public-staff-grid');
+            if (state.staff.length === 0) { grid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-500">Data Staf kosong.</div>`; return; }
+            grid.innerHTML = state.staff.map(item => `
+                <div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all group flex flex-col">
+                    <div class="aspect-[3/4] relative overflow-hidden bg-brand-50"><img src="${item.photoUrl}" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform"></div>
+                    <div class="p-5 text-center flex-1"><h3 class="text-lg font-bold font-heading mb-1">${item.name}</h3><p class="text-sm font-medium text-brand-600">${item.role}</p></div>
+                </div>
+            `).join('');
+        }
+
+        function renderAdminStaff() {
+            const tbody = document.getElementById('admin-staff-table');
+            if (state.staff.length === 0) { tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-gray-500">Kosong</td></tr>`; return; }
+            tbody.innerHTML = state.staff.map((item, i) => `
+                <tr class="border-b">
+                    <td class="py-3 px-4">${i + 1}</td>
+                    <td class="py-3 px-4"><div class="w-12 h-16 rounded overflow-hidden shadow-sm border bg-gray-100"><img src="${item.photoUrl}" class="w-full h-full object-cover object-top"></div></td>
+                    <td class="py-3 px-4 font-medium">${item.name}</td>
+                    <td class="py-3 px-4 text-sm">${item.role}</td>
+                    <td class="py-3 px-4 text-center"><button onclick="deleteStaff('${item.id}')" class="text-red-500 hover:text-red-700 w-8 h-8"><i class="fa-solid fa-trash-can"></i></button></td>
+                </tr>
+            `).join('');
+        }
+
+        function renderPublicPrestasi() {
+            const grid = document.getElementById('public-prestasi-grid');
+            if (state.prestasi.length === 0) { grid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-500">Data Prestasi kosong.</div>`; return; }
+            grid.innerHTML = state.prestasi.map(item => {
+                let mediaHtml = '';
+                if (item.mediaType === 'video') {
+                    mediaHtml = `<video src="${item.photoUrl}" class="w-full h-full object-cover group-hover:scale-105 transition-transform"></video>
+                                 <div class="absolute inset-0 bg-black/20 flex items-center justify-center"><i class="fa-solid fa-play text-white text-3xl"></i></div>`;
+                } else {
+                    mediaHtml = `<img src="${item.photoUrl}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">`;
+                }
+                return `
+                <div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all flex flex-col group">
+                    <div onclick="openPrestasiDetail('${item.id}')" class="h-48 relative overflow-hidden bg-brand-50 cursor-pointer">
+                        ${mediaHtml}
+                        <div class="absolute top-3 right-3 bg-brand-gold text-white text-xs font-bold px-3 py-1 rounded-full"><i class="fa-solid fa-medal"></i> ${item.year}</div>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col text-center justify-center">
+                        <h3 onclick="openPrestasiDetail('${item.id}')" class="text-lg font-bold font-heading cursor-pointer hover:text-brand-600 transition-colors">${item.title}</h3>
+                        ${item.desc ? `<p class="text-sm text-gray-600 line-clamp-2 mt-2">${item.desc}</p>` : ''}
+                        <button onclick="openPrestasiDetail('${item.id}')" class="text-brand-600 font-semibold text-sm mt-3 inline-flex items-center gap-1 justify-center">Baca Selengkapnya <i class="fa-solid fa-arrow-right"></i></button>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        function renderAdminPrestasi() {
+            const tbody = document.getElementById('admin-prestasi-table');
+            if (state.prestasi.length === 0) { tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-gray-500">Kosong</td></tr>`; return; }
+            tbody.innerHTML = state.prestasi.map((item, i) => {
+                let thumbHtml = '';
+                if (item.mediaType === 'video') {
+                    thumbHtml = `<div class="absolute inset-0 bg-black/20 flex items-center justify-center"><i class="fa-solid fa-play text-white"></i></div>`;
+                } else {
+                    thumbHtml = `<img src="${item.photoUrl}" class="w-full h-full object-cover">`;
+                }
+                return `
+                <tr class="border-b">
+                    <td class="py-3 px-4">${i + 1}</td>
+                    <td class="py-3 px-4"><div class="w-20 h-14 rounded-lg overflow-hidden border relative">${thumbHtml}</div></td>
+                    <td class="py-3 px-4 font-medium">${item.title}</td>
+                    <td class="py-3 px-4 text-sm">${item.year}</td>
+                    <td class="py-3 px-4 text-center"><button onclick="deletePrestasi('${item.id}')" class="text-red-500 hover:text-red-700 w-8 h-8"><i class="fa-solid fa-trash-can"></i></button></td>
+                </tr>
+            `}).join('');
+        }
+
+        function renderPublicEkskul() {
+            const grid = document.getElementById('public-ekskul-grid');
+            if (state.ekskul.length === 0) { grid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-500">Data Ekstrakurikuler kosong.</div>`; return; }
+            grid.innerHTML = state.ekskul.map(item => {
+                let mediaHtml = '';
+                if (item.mediaType === 'image') {
+                    mediaHtml = `<img src="${item.mediaUrl}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">`;
+                } else if (item.mediaType === 'youtube') {
+                    const ytIdMatch = item.mediaUrl.match(/embed\/([^?]+)/);
+                    const ytId = ytIdMatch ? ytIdMatch[1] : '';
+                    mediaHtml = `<div class="relative w-full h-full"><img src="https://img.youtube.com/vi/${ytId}/mqdefault.jpg" class="w-full h-full object-cover"><div class="absolute inset-0 bg-black/30 flex items-center justify-center"><div class="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center text-white pl-1 shadow-lg"><i class="fa-brands fa-youtube text-xl"></i></div></div></div>`;
+                } else {
+                    mediaHtml = `<div class="relative w-full h-full flex items-center justify-center bg-gray-800"><i class="fa-solid fa-film text-4xl text-gray-600 absolute"></i><div class="absolute inset-0 bg-black/40 flex items-center justify-center"><div class="w-12 h-12 bg-white/90 rounded-full flex items-center justify-center text-brand-600 pl-1 z-10"><i class="fa-solid fa-play text-xl"></i></div></div></div>`;
+                }
+
+                return `
+                <div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border flex flex-col group">
+                    <div onclick="openEkskulDetail('${item.id}')" class="h-56 relative overflow-hidden bg-gray-100 cursor-pointer">
+                        ${mediaHtml}
+                    </div>
+                    <div class="p-6 flex flex-col flex-1">
+                        <h3 onclick="openEkskulDetail('${item.id}')" class="text-xl font-bold font-heading text-brand-800 mb-2 cursor-pointer hover:text-brand-600 transition-colors">${item.title}</h3>
+                        <p class="text-gray-600 text-sm flex-1 leading-relaxed line-clamp-3">${item.desc}</p>
+                        <button onclick="openEkskulDetail('${item.id}')" class="text-brand-600 font-semibold text-sm self-start mt-4">Baca Selengkapnya <i class="fa-solid fa-arrow-right"></i></button>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        function renderAdminEkskul() {
+            const tbody = document.getElementById('admin-ekskul-table');
+            if (state.ekskul.length === 0) { tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-gray-500">Kosong</td></tr>`; return; }
+            tbody.innerHTML = state.ekskul.map((item, i) => {
+                let thumbHtml = '';
+                if (item.mediaType === 'image') thumbHtml = `<img src="${item.mediaUrl}" class="w-full h-full object-cover">`;
+                else if (item.mediaType === 'youtube') thumbHtml = `<div class="absolute inset-0 bg-red-100 flex items-center justify-center"><i class="fa-brands fa-youtube text-red-600 text-xl"></i></div>`;
+                else if (item.mediaType === 'gdrive') thumbHtml = `<div class="absolute inset-0 bg-blue-100 flex items-center justify-center"><i class="fa-brands fa-google-drive text-blue-600 text-xl"></i></div>`;
+                else thumbHtml = `<div class="absolute inset-0 bg-black/20 flex items-center justify-center"><i class="fa-solid fa-play text-white"></i></div>`;
+
+                return `
+                <tr class="border-b">
+                    <td class="py-3 px-4">${i + 1}</td>
+                    <td class="py-3 px-4"><div class="w-20 h-14 rounded bg-gray-100 overflow-hidden relative border">${thumbHtml}</div></td>
+                    <td class="py-3 px-4 font-medium"><div class="line-clamp-2">${item.title}</div></td>
+                    <td class="py-3 px-4 text-center"><button onclick="deleteEkskul('${item.id}')" class="text-red-500 hover:text-red-700 w-8 h-8"><i class="fa-solid fa-trash-can"></i></button></td>
+                </tr>
+            `}).join('');
+        }
+
+        window.renderPublicAlumni = function() {
+            const grid = document.getElementById('public-alumni-grid');
+            const filterSelect = document.getElementById('public-alumni-filter');
+            if (!grid) return;
+
+            let filteredAlumni = state.alumni;
+            if (filterSelect && filterSelect.value !== 'all') {
+                filteredAlumni = state.alumni.filter(a => a.year === filterSelect.value);
+            }
+
+            if (filteredAlumni.length === 0) { 
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-500">Belum ada data alumni ${filterSelect && filterSelect.value !== 'all' ? 'tahun ' + filterSelect.value : ''}.</div>`; 
+                return; 
+            }
+
+            grid.innerHTML = filteredAlumni.map(item => `
+                <div class="bg-white rounded-xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-lg transition-all group flex flex-col">
+                    <div class="w-full aspect-[3/4] relative overflow-hidden bg-brand-50">
+                        <img src="${item.photoUrl}" alt="${item.name}" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-2 right-2 bg-brand-600/90 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-1 rounded-md shadow-sm">
+                            <i class="fa-solid fa-graduation-cap"></i> ${item.year}
+                        </div>
+                    </div>
+                    <div class="p-3 text-center bg-white flex-1 flex items-center justify-center">
+                        <h3 class="text-sm font-bold font-heading text-gray-800 line-clamp-2 leading-snug">${item.name}</h3>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.renderAdminAlumni = function() {
+            const tbody = document.getElementById('admin-alumni-table');
+            const filterSelect = document.getElementById('admin-alumni-filter');
+            if (!tbody) return;
+
+            let filteredAlumni = state.alumni;
+            if (filterSelect && filterSelect.value !== 'all') {
+                filteredAlumni = state.alumni.filter(a => a.year === filterSelect.value);
+            }
+
+            if (filteredAlumni.length === 0) { 
+                tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-gray-500">Kosong</td></tr>`; 
+                return; 
+            }
+
+            tbody.innerHTML = filteredAlumni.map((item, i) => `
+                <tr class="border-b">
+                    <td class="py-3 px-4">${i + 1}</td>
+                    <td class="py-3 px-4"><div class="w-12 h-16 rounded overflow-hidden shadow-sm border bg-gray-100"><img src="${item.photoUrl}" class="w-full h-full object-cover object-top"></div></td>
+                    <td class="py-3 px-4 font-medium">${item.name}</td>
+                    <td class="py-3 px-4 text-sm font-bold text-brand-600">${item.year}</td>
+                    <td class="py-3 px-4 text-center"><button onclick="deleteAlumni('${item.id}')" class="text-red-500 hover:text-red-700 w-8 h-8"><i class="fa-solid fa-trash-can"></i></button></td>
+                </tr>
+            `).join('');
+        }
+
+        function renderAll() {
+            renderLogo(); renderHeroText(); renderStats(); renderProfile(); renderPPDB(); renderSocial();
+            renderPublicNews(); renderAdminNews();
+            renderPublicStaff(); renderAdminStaff();
+            renderPublicPrestasi(); renderAdminPrestasi();
+            renderPublicEkskul(); renderAdminEkskul();
+            updateAlumniYearOptions(); renderPublicAlumni(); renderAdminAlumni();
+        }
+
+        // Initialize App
+        window.onload = () => {
+            initFirebase();
+        };
+
+    </script>
+</body>
+</html>
